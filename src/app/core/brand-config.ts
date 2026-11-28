@@ -1,6 +1,8 @@
 import { InjectionToken } from '@angular/core';
 import type { ChargeCurrency } from '@dataclouder/ngx-payment';
 
+export type BrandHomeVariant = 'estaciones' | 'dashboard' | 'ruta';
+
 export interface BrandIntroSlide {
   icon: string;
   title: string;
@@ -19,6 +21,12 @@ export interface IBrandConfig {
   chargeCurrency: ChargeCurrency;
   /** ID opcional de la Actor Card guía para `/intro` y `<dc-tour-stage />`. Si se omite, toma la primera disponible. */
   guideActorCardId?: string;
+  /** Variante inicial del Home (`estaciones`, `dashboard` o `ruta`). */
+  homeVariant?: BrandHomeVariant;
+  /** Muestra el selector rápido de variantes de Home (útil en plantilla/demo; pon `false` al publicar un nicho). */
+  showHomeVariantSwitcher?: boolean;
+  /** Dominio/ámbito por defecto para registrar progreso de lecciones y grafo FSRS-6. */
+  knowledgeScope?: string;
   intro: {
     ctaLabel: string;
     slides: BrandIntroSlide[];
@@ -41,6 +49,9 @@ export const DEFAULT_BRAND_CONFIG: IBrandConfig = {
   supportEmail: 'soporte@dataclouder.dev',
   domain: 'template.dataclouder.dev',
   chargeCurrency: 'mxn',
+  homeVariant: 'estaciones',
+  showHomeVariantSwitcher: true,
+  knowledgeScope: 'academy',
   intro: {
     ctaLabel: 'Comenzar ahora',
     slides: [

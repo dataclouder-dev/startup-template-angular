@@ -1,16 +1,79 @@
+:host {
+  display: block;
+}
+
+:host(.is-book) {
+  display: flex;
+  flex-direction: column;
+  height: calc(100dvh - 8.5rem);
+  min-height: 32rem;
+}
+
+.lesson-book {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.lesson-book__renderer {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 0;
+  min-height: 0;
+}
+
+.lesson-book__leading {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-width: 0;
+}
+
+.lesson-book__title {
+  max-width: 22rem;
+  overflow: hidden;
+  font-size: 1rem;
+  font-weight: 700;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+@container (max-width: 560px) {
+  .lesson-book__title {
+    display: none;
+  }
+}
+
+.lesson-book__closing {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+
 .lesson-details-container {
-  padding: 1rem;
-} 
+  padding: 0 1rem 1.5rem;
+}
+
+.lesson-details-status {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 0.5rem;
+}
 
 .text-editor {
   width: -webkit-fill-available;
   overflow-y: auto;
 }
 
-::ng-deep .app-bottom-overlay {
-    background: var(--p-primary-color) !important;
-    backdrop-filter: blur(1px);
-    border: 3px solid #16012c;
-    transition: all 0.3s ease;
-    height: 750px !important;
+.no-lesson-found {
+  padding: 3rem 1.5rem;
+  text-align: center;
+  color: var(--p-text-muted-color, #64748b);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
 }

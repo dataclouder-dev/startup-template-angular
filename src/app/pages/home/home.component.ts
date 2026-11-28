@@ -1,97 +1,73 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, inject, viewChild, effect, signal, OnInit } from '@angular/core'; // Import effect
-
-import { InputTextModule } from 'primeng/inputtext';
-
-import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
-import Swiper from 'swiper';
-import { register } from 'swiper/element/bundle';
+import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
+import { Router } from '@angular/router';
 import { ButtonModule } from 'primeng/button';
-import { CardModule } from 'primeng/card';
+import { IAgentCard } from '@dataclouder/ngx-agent-cards';
+import { KnowledgeLearningSystemService } from '@dataclouder/ngx-knowledge';
+import { ILesson, LESSONS_TOKEN } from '@dataclouder/ngx-lessons';
 import { SectionTourService } from '@dataclouder/ngx-tour';
-import { stepsIntro } from './steps-tour-home';
+import { BRAND_CONFIG } from 'src/app/core/brand-config';
 import { AgentCardService } from 'src/app/services/agent-card-service';
-import { AgentCardUI, IAgentCard } from '@dataclouder/ngx-agent-cards';
-import { ILesson } from '@dataclouder/ngx-lessons';
-import { DcLessonCardComponent, LESSONS_TOKEN } from '@dataclouder/ngx-lessons';
-import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { AppUserService } from 'src/app/services/app-user.service';
+import { TourGuideService } from 'src/app/services/tour-guide.service';
+import { stepsIntro } from './steps-tour-home';
+import { ACTIVE_HOME_VARIANT, HOME_VARIANT_OPTIONS, HomeFeedData, HomeVariant } from './home-variant.model';
+import { HomeEstacionesComponent } from './variants/home-estaciones.component';
+import { HomeDashboardComponent } from './variants/home-dashboard.component';
+import { HomeRutaComponent } from './variants/home-ruta.component';
 
-// Define card interface for type safety
-interface CardItem {
-  imageUrl: string;
-  title: string;
-  subtitle: string;
-  content: string;
-}
+const STORAGE_VARIANT_KEY = 'dc_home_variant';
 
-register();
 @Component({
   selector: 'app-home',
   standalone: true,
-  imports: [ButtonModule, InputTextModule, CardModule, DcLessonCardComponent, AgentCardUI, TranslatePipe],
+  imports: [ButtonModule, HomeEstacionesComponent, HomeDashboardComponent, HomeRutaComponent],
   templateUrl: './home.component.html',
   styleUrls: ['./home.component.css'],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class HomeComponent implements OnInit {
-  // Services
-  private destroyRef = inject(DestroyRef);
-  private sectionTourService = inject(SectionTourService);
-  private lessonsService = inject(LESSONS_TOKEN);
-  private agentCardService = inject(AgentCardService);
-  // Translate
-  private translate = inject(TranslateService);
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly router = inject(Router);
+  private readonly sectionTourService = inject(SectionTourService);
+  private readonly tourGuide = inject(TourGuideService);
+  private readonly lessonsService = inject(LESSONS_TOKEN);
+  private readonly agentCardService = inject(AgentCardService);
+  private readonly knowledgeService = inject(KnowledgeLearningSystemService);
+  private readonly userService = inject(AppUserService);
+  private readonly brand = inject(BRAND_CONFIG);
 
-  // Input States
-  agentCards = signal<IAgentCard[]>([]);
-  dailyAgentCard = signal<IAgentCard>({} as IAgentCard);
-  lessons = signal<ILesson[]>([]);
+  public readonly variantOptions = HOME_VARIANT_OPTIONS;
+  public readonly activeVariant = signal<HomeVariant>(this.resolveInitialVariant());
+  public readonly showVariantSwitcher = computed(
+    () => this.brand.showHomeVariantSwitcher !== false || this.userService.isAdmin(),
+  );
 
-  // View Child
-  readonly swiperRef = viewChild<ElementRef>('mainSwiper');
+  private readonly agentCards = signal<IAgentCard[]>([]);
+  private readonly dailyAgentCard = signal<IAgentCard | null>(null);
+  private readonly lessons = signal<ILesson[]>([]);
+  private readonly dueReviewCount = signal<number>(0);
+  private readonly masteredCount = signal<number>(0);
+  private readonly totalTracked = signal<number>(0);
+  private readonly loading = signal<boolean>(true);
 
-  // States
-  isDarkMode = false;
-  swiper?: Swiper; // You might not need this property if you access via swiperRef().nativeElement.swiper
+  public readonly feed = computed<HomeFeedData>(() => {
+    const user = this.userService.user();
+    const rawName = user?.personalData?.firstname || user?.email?.split('@')[0] || 'Estudiante';
+    return {
+      userName: rawName,
+      brandName: this.brand.brandName,
+      guideCard: this.tourGuide.guideCard(),
+      dailyAgentCard: this.dailyAgentCard(),
+      agentCards: this.agentCards(),
+      lessons: this.lessons(),
+      dueReviewCount: this.dueReviewCount(),
+      masteredCount: this.masteredCount(),
+      totalTracked: this.totalTracked(),
+      loading: this.loading(),
+    };
+  });
 
-  // Card data using signal for reactivity
-  cards = signal<CardItem[]>([
-    {
-      imageUrl: 'defaults/images/default-feature-1.jpg',
-      title: 'Advanced Card',
-      subtitle: 'Card subtitle',
-      content:
-        'Lorem ipsum dolor sit amet, consectetur adipisicing elit. Inventore sed consequuntur error repudiandae numquam deserunt quisquam repellat libero asperiores earum nam nobis, culpa ratione quam perferendis esse, cupiditate neque quas!',
-    },
-    {
-      imageUrl: 'defaults/images/default-feature-2.jpg',
-      title: 'Advanced Card',
-      subtitle: 'Card subtitle',
-      content:
-        'Lorem ipsum dolor sit amet, consectetur adipisicing elit. Inventore sed consequuntur error repudiandae numquam deserunt quisquam repellat libero asperiores earum nam nobis, culpa ratione quam perferendis esse, cupiditate neque quas!',
-    },
-    {
-      imageUrl: 'defaults/images/default-feature-3.jpg',
-      title: 'Advanced Card',
-      subtitle: 'Card subtitle',
-      content:
-        'Lorem ipsum dolor sit amet, consectetur adipisicing elit. Inventore sed consequuntur error repudiandae numquam deserunt quisquam repellat libero asperiores earum nam nobis, culpa ratione quam perferendis esse, cupiditate neque quas!',
-    },
-  ]);
-
-  constructor() {
-    // Add an effect to react when swiperRef is available
-    effect(() => {
-      const swiperElement = this.swiperRef()?.nativeElement;
-      if (swiperElement) {
-        console.log('Swiper reference is now available:', swiperElement);
-      } else {
-        console.log('Swiper reference not available yet.');
-      }
-    });
-  }
-
-  async ngOnInit(): Promise<void> {
+  public async ngOnInit(): Promise<void> {
     this.sectionTourService.registerTour({ title: 'Inicio', steps: stepsIntro }, this.destroyRef);
     this.sectionTourService.registerSession(
       () => ({
@@ -106,20 +82,62 @@ export class HomeComponent implements OnInit {
       this.destroyRef,
     );
 
-    const agents = await this.agentCardService.getRandomAgentCard();
-
-    if (agents?.[0]) {
-      this.dailyAgentCard.set(agents[0]);
-    }
-    const lessons = await this.lessonsService.getLessons({});
-
-    this.lessons.set(lessons.rows);
+    await this.loadFeed();
 
     try {
       if (sessionStorage.getItem('dc_start_home_tour') === '1') {
         sessionStorage.removeItem('dc_start_home_tour');
-        setTimeout(() => this.sectionTourService.start(), 450);
+        setTimeout(() => void this.sectionTourService.start(), 450);
       }
+    } catch {
+      // Ignore storage errors
+    }
+  }
+
+  private async loadFeed(): Promise<void> {
+    this.loading.set(true);
+    try {
+      const [agentsResult, lessonsResult, progressResult, queueResult] = await Promise.all([
+        this.agentCardService.getRandomAgentCard().catch(() => [] as IAgentCard[]),
+        this.lessonsService.getLessons({}).catch(() => ({ rows: [] as ILesson[] })),
+        this.knowledgeService.getCategoryProgress({ limit: 200 }).catch(() => null),
+        this.knowledgeService.getReviewQueue({ limit: 50 }).catch(() => null),
+        this.tourGuide.ensureLoaded().catch(() => null),
+      ]);
+
+      const cards = Array.isArray(agentsResult) ? agentsResult : [];
+      this.agentCards.set(cards);
+      this.dailyAgentCard.set(cards[0] ?? null);
+      this.lessons.set(lessonsResult?.rows ?? []);
+
+      if (progressResult) {
+        this.masteredCount.set(progressResult.masteredCount ?? 0);
+        this.totalTracked.set(progressResult.totalTracked ?? 0);
+      }
+      if (queueResult) {
+        this.dueReviewCount.set(queueResult.dueCount ?? queueResult.items?.length ?? 0);
+      }
+    } finally {
+      this.loading.set(false);
+    }
+  }
+
+  private resolveInitialVariant(): HomeVariant {
+    try {
+      const saved = localStorage.getItem(STORAGE_VARIANT_KEY);
+      if (saved === 'estaciones' || saved === 'dashboard' || saved === 'ruta') {
+        return saved;
+      }
+    } catch {
+      // Ignore storage errors
+    }
+    return this.brand.homeVariant ?? ACTIVE_HOME_VARIANT;
+  }
+
+  public selectVariant(variant: HomeVariant): void {
+    this.activeVariant.set(variant);
+    try {
+      localStorage.setItem(STORAGE_VARIANT_KEY, variant);
     } catch {
       // Ignore storage errors
     }
@@ -129,20 +147,25 @@ export class HomeComponent implements OnInit {
     void this.sectionTourService.start();
   }
 
-  swiperSlideChanged(e: any) {
-    const index = e.target.swiper.activeIndex;
+  public openLesson(lesson: ILesson): void {
+    const id = lesson._id || lesson.id;
+    if (id) {
+      void this.router.navigate(['/page/lessons/details', id]);
+    } else {
+      void this.router.navigate(['/page/lessons']);
+    }
   }
 
-  toggleDarkMode() {
-    this.isDarkMode = !this.isDarkMode;
-    document.body.classList.toggle('dark');
+  public openAgent(card: IAgentCard): void {
+    const id = card._id || card.id;
+    if (id) {
+      void this.router.navigate(['/page/stack/conversation-details', id]);
+    } else {
+      void this.router.navigate(['/page/agents']);
+    }
   }
 
-  public goToLesson(lesson: any) {
-    console.log('goToLesson', lesson);
-  }
-
-  public handleAction(event: any) {
-    console.log('handleAction', event);
+  public navigateTo(path: string): void {
+    void this.router.navigate([path]);
   }
 }

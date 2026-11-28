@@ -66,6 +66,11 @@ export const routes: Routes = [
       },
 
       {
+        path: 'knowledge',
+        loadComponent: () => import('./pages/knowledge/knowledge.page').then(m => m.KnowledgePage),
+      },
+
+      {
         path: 'billing',
         loadComponent: () => import('./pages/billing/billing.component').then(m => m.BillingComponent),
       },

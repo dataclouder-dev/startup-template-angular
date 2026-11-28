@@ -4,6 +4,9 @@
   "supportEmail": "soporte@dataclouder.dev",
   "domain": "template.dataclouder.dev",
   "chargeCurrency": "mxn",
+  "homeVariant": "estaciones",
+  "showHomeVariantSwitcher": true,
+  "knowledgeScope": "academy",
   "intro": {
     "ctaLabel": "Comenzar ahora",
     "slides": [

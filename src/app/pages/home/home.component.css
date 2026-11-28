@@ -2,8 +2,46 @@
   display: block;
 }
 
-.card-slider{
-  /* width: 400px; */
-  /* overflow: hidden; */
-  /* display: block; */
+.home-variant-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.6rem;
+  margin-bottom: 0.85rem;
+}
+
+.home-variant-label {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--p-text-muted-color, #64748b);
+}
+
+.home-variant-pills {
+  display: inline-flex;
+  padding: 0.2rem;
+  border-radius: 999px;
+  background: var(--p-content-background, #ffffff);
+  border: 1px solid var(--p-content-border-color, #e2e8f0);
+  gap: 0.2rem;
+}
+
+.home-variant-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.32rem 0.75rem;
+  border-radius: 999px;
+  border: 0;
+  background: transparent;
+  color: var(--p-text-muted-color, #64748b);
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.home-variant-pill.is-active {
+  background: var(--p-primary-color, #6366f1);
+  color: var(--p-primary-contrast-color, #ffffff);
 }

@@ -1,10 +1,65 @@
-<div class="lesson-details-container">
-  @if (lesson()) {
+@if (lesson(); as current) {
+  @if (isStudyBook()) {
+    <div class="lesson-book">
+      <dc-lesson-renderer
+        class="lesson-book__renderer"
+        [lessonInput]="current"
+        [settings]="settings"
+        [initialPage]="initialPage()"
+        (pageChange)="onPageChange($event)"
+        (lessonGraded)="onLessonGraded($event)"
+        (lessonFinished)="onLessonFinished()">
+        <div dcStudyBookLeading class="lesson-book__leading">
+          <p-button
+            icon="pi pi-times"
+            severity="secondary"
+            [text]="true"
+            [rounded]="true"
+            ariaLabel="Volver a lecciones"
+            pTooltip="Lecciones"
+            tooltipPosition="bottom"
+            routerLink="/page/lessons" />
+          <span class="lesson-book__title" [title]="current.name">{{ current.name }}</span>
+        </div>
 
-  <dc-lesson-renderer class="text-editor" [lessonInput]="lesson()!" [settings]="settings"></dc-lesson-renderer>
+        <div dcStudyBookClosing class="lesson-book__closing">
+          @if (statusBadge(); as badge) {
+            <p-tag [value]="badge.label" [severity]="badge.severity" [icon]="badge.icon" />
+          }
+          <p-button
+            label="Ver mi grafo de conocimiento"
+            icon="pi pi-sitemap"
+            severity="secondary"
+            [outlined]="true"
+            size="small"
+            routerLink="/page/knowledge" />
+        </div>
+      </dc-lesson-renderer>
+    </div>
   } @else {
-  <div class="no-lesson-found">
-    <p>No se encontró la lección o se está cargando...</p>
-  </div>
+    <dc-details-bar backTo="/page/lessons">
+      <p-button dcDetailsBarEnd label="Mi Grafo de Conocimiento" icon="pi pi-sitemap" severity="secondary" routerLink="/page/knowledge" />
+    </dc-details-bar>
+
+    <div class="lesson-details-container">
+      @if (statusBadge(); as badge) {
+        <div class="lesson-details-status">
+          <p-tag [value]="badge.label" [severity]="badge.severity" [icon]="badge.icon" />
+        </div>
+      }
+      <dc-lesson-renderer
+        class="text-editor"
+        [lessonInput]="current"
+        [settings]="settings"
+        (lessonGraded)="onLessonGraded($event)"
+        (lessonFinished)="onLessonFinished()" />
+    </div>
   }
-</div>
+} @else {
+  <div class="no-lesson-found">
+    <p>{{ loading() ? 'Cargando lección...' : 'No se encontró la lección solicitada.' }}</p>
+    @if (!loading()) {
+      <p-button label="Volver a lecciones" icon="pi pi-arrow-left" severity="secondary" [outlined]="true" routerLink="/page/lessons" />
+    }
+  </div>
+}
