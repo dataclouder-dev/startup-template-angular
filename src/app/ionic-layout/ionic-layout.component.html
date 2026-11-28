@@ -97,4 +97,10 @@
       </ion-tab-bar>
     </div>
   </ion-split-pane>
+
+  <dc-paywall-dialog
+    [currency]="brand.chargeCurrency"
+    [initialPromoCode]="analytics.pendingPromoCode()"
+    (planSelected)="onPaywallPlanSelected($event)"
+    (promoRedeemed)="onPaywallPromoRedeemed()" />
 </ion-app>

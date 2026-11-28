@@ -90,6 +90,11 @@ export const routes: Routes = [
           },
 
           {
+            path: 'analytics',
+            loadComponent: () => import('@dataclouder/ngx-analytics').then(m => m.AnalyticsFunnelComponent),
+          },
+
+          {
             path: 'agent-rules',
             loadChildren: () => import('@dataclouder/ngx-agent-cards').then(m => m.ConversationRulesComponent.routes),
           },

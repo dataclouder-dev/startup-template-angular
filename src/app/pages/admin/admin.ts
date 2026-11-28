@@ -10,6 +10,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
     <p-tabs [value]="activeTab()" style="width: 100%">
       <p-tablist>
         <p-tab value="pricing" routerLink="pricing">Planes y Precios</p-tab>
+        <p-tab value="analytics" routerLink="analytics">Embudo</p-tab>
         <p-tab value="users" routerLink="users">Usuarios</p-tab>
         <p-tab value="agent-rules" routerLink="agent-rules">Reglas de Agentes</p-tab>
       </p-tablist>
@@ -51,6 +52,7 @@ export class AdminComponent {
   }
 
   private resolveTab(url: string): string {
+    if (url.includes('/admin/analytics')) return 'analytics';
     if (url.includes('/admin/users')) return 'users';
     if (url.includes('/admin/agent-rules')) return 'agent-rules';
     return 'pricing';

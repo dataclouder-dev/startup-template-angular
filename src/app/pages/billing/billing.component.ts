@@ -4,7 +4,7 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { DcAnalyticsService } from '@dataclouder/ngx-analytics';
 import { LocalJwtAuthService, PlanType, TokenStatus } from '@dataclouder/ngx-auth';
 import { TOAST_ALERTS_TOKEN } from '@dataclouder/ngx-core';
-import { AppPricing, NGXStripeService, PricingStorefrontComponent } from '@dataclouder/ngx-payment';
+import { AppPricing, NGXStripeService, PricingStorefrontComponent, PromoCodeInputComponent } from '@dataclouder/ngx-payment';
 import { ButtonModule } from 'primeng/button';
 import { CardModule } from 'primeng/card';
 import { MessageModule } from 'primeng/message';
@@ -15,7 +15,7 @@ import { AppUserService } from 'src/app/services/app-user.service';
 @Component({
   selector: 'app-billing',
   standalone: true,
-  imports: [DatePipe, RouterLink, ButtonModule, CardModule, MessageModule, TagModule, PricingStorefrontComponent],
+  imports: [DatePipe, RouterLink, ButtonModule, CardModule, MessageModule, TagModule, PricingStorefrontComponent, PromoCodeInputComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="mx-auto flex max-w-5xl flex-col gap-5 p-4 md:p-6">
@@ -81,15 +81,22 @@ import { AppUserService } from 'src/app/services/app-user.service';
         portalSubtitle="Actualiza tu tarjeta, descarga recibos o cancela tu suscripción en cualquier momento desde Stripe."
         portalButtonLabel="Abrir portal de Stripe"
         (planSelected)="onPlanSelected($event)" />
+
+      <p-card>
+        <div class="flex flex-col gap-2">
+          <span class="text-xs font-semibold uppercase tracking-wide text-muted">¿Tienes un código promocional?</span>
+          <dc-promo-code-input [initialCode]="analytics.pendingPromoCode()" (redeemed)="onPromoRedeemed()" />
+        </div>
+      </p-card>
     </div>
   `,
 })
 export class BillingComponent implements OnInit {
   public readonly userService = inject(AppUserService);
   public readonly brand = inject(BRAND_CONFIG);
+  public readonly analytics = inject(DcAnalyticsService);
   private readonly stripeService = inject(NGXStripeService);
   private readonly authService = inject(LocalJwtAuthService);
-  private readonly analytics = inject(DcAnalyticsService);
   private readonly toastService = inject(TOAST_ALERTS_TOKEN);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
@@ -128,6 +135,11 @@ export class BillingComponent implements OnInit {
       value: amount,
       currency: this.brand.chargeCurrency.toUpperCase(),
     });
+  }
+
+  public onPromoRedeemed(): void {
+    this.analytics.consumePendingPromoCode();
+    this.analytics.track('promo_redeemed', { source: 'billing' });
   }
 
   private async confirmCheckoutSession(sessionId: string): Promise<void> {

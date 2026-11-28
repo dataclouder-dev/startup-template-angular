@@ -60,8 +60,10 @@ import {
 } from 'ionicons/icons';
 import { ToggleButtonModule } from 'primeng/togglebutton';
 import { ToggleSwitchModule } from 'primeng/toggleswitch';
+import { DcAnalyticsService } from '@dataclouder/ngx-analytics';
 import { LocalJwtAuthService, PlanIconPipe } from '@dataclouder/ngx-auth';
 import { APP_CONFIG } from '@dataclouder/ngx-core';
+import { AppPricing, PaywallDialogComponent } from '@dataclouder/ngx-payment';
 import { BRAND_CONFIG } from 'src/app/core/brand-config';
 import { AppUserService } from 'src/app/services/app-user.service';
 import { PwaInstallComponent } from '../components/pwa-install/pwa-install.component';
@@ -99,6 +101,7 @@ import { PwaInstallComponent } from '../components/pwa-install/pwa-install.compo
     ToggleButtonModule,
     FormsModule,
     PwaInstallComponent,
+    PaywallDialogComponent,
     ToggleSwitchModule,
     PlanIconPipe,
   ],
@@ -109,6 +112,7 @@ export class IonicLayoutComponent {
   private readonly actionSheetController = inject(ActionSheetController);
   private readonly menuController = inject(MenuController);
   private readonly config = inject(APP_CONFIG);
+  public readonly analytics = inject(DcAnalyticsService);
   public readonly brand = inject(BRAND_CONFIG);
   public readonly userService = inject(AppUserService);
 
@@ -127,6 +131,7 @@ export class IonicLayoutComponent {
 
   public readonly adminPages = [
     { title: 'Planes y Precios', url: '/page/admin/pricing', icon: 'pricetag' },
+    { title: 'Embudo y Campañas', url: '/page/admin/analytics', icon: 'sparkles' },
     { title: 'Usuarios', url: '/page/admin/users', icon: 'people' },
     { title: 'Reglas de Agentes', url: '/page/admin/agent-rules', icon: 'receipt' },
     { title: 'Generics', url: '/page/generics', icon: 'code-working' },
@@ -236,5 +241,21 @@ export class IonicLayoutComponent {
     } else {
       void this.menuController.toggle();
     }
+  }
+
+  public onPaywallPlanSelected(plan: AppPricing): void {
+    const amount = this.brand.chargeCurrency === 'usd' ? Number(plan.priceUSD) || 0 : Number(plan.priceMXN) || 0;
+    this.analytics.track('checkout_start', {
+      source: 'paywall_dialog',
+      planId: plan.id || String(plan.months),
+      months: plan.months,
+      value: amount,
+      currency: this.brand.chargeCurrency.toUpperCase(),
+    });
+  }
+
+  public onPaywallPromoRedeemed(): void {
+    this.analytics.consumePendingPromoCode();
+    this.analytics.track('promo_redeemed', { source: 'paywall_dialog' });
   }
 }

@@ -32,6 +32,7 @@ import { routes } from './app/app.routes';
 import { AppComponent } from './app/app.component';
 import { NotionService } from './app/services/notion.service';
 import { AppUserService } from './app/services/app-user.service';
+import { paywall402Interceptor } from './app/services/paywall-402.interceptor';
 
 interface TemplateAppConfig extends IAppConfig {
   auth?: {
@@ -117,7 +118,7 @@ Promise.all([
           voiceStorageKey: 'template.tour.voice',
           voiceByDefault: false,
         }),
-        provideHttpClient(withInterceptors([localJwtAuthInterceptor])),
+        provideHttpClient(withInterceptors([localJwtAuthInterceptor, paywall402Interceptor])),
         ...provideLocalJwtAuth({
           apiBaseUrl: config.backendNodeUrl,
           googleClientId: config.auth?.googleClientId || '',
