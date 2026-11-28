@@ -2,7 +2,7 @@ import { Routes } from '@angular/router';
 import { redirectIfLocalJwtAuth } from '@dataclouder/ngx-auth';
 
 import { RouteNames } from './core/enums';
-import { adminOnlyGuard, localJwtUserGuard } from './services/local-jwt-user.guard';
+import { adminOnlyGuard, localJwtUserGuard, onboardingGuard } from './services/local-jwt-user.guard';
 
 export const routes: Routes = [
   {
@@ -23,6 +23,7 @@ export const routes: Routes = [
       },
       {
         path: 'intro',
+        canActivate: [localJwtUserGuard],
         loadComponent: () => import('./intro/intro.page').then(m => m.IntroPage),
       },
       {
@@ -55,7 +56,7 @@ export const routes: Routes = [
   },
   {
     path: 'page',
-    canActivate: [localJwtUserGuard],
+    canActivate: [localJwtUserGuard, onboardingGuard],
 
     loadComponent: () => import('./ionic-layout/ionic-layout.component').then(m => m.IonicLayoutComponent),
     children: [

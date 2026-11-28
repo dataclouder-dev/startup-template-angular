@@ -17,6 +17,8 @@ export interface IBrandConfig {
   supportEmail: string;
   domain: string;
   chargeCurrency: ChargeCurrency;
+  /** ID opcional de la Actor Card guía para `/intro` y `<dc-tour-stage />`. Si se omite, toma la primera disponible. */
+  guideActorCardId?: string;
   intro: {
     ctaLabel: string;
     slides: BrandIntroSlide[];

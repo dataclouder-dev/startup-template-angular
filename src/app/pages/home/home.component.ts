@@ -92,16 +92,40 @@ export class HomeComponent implements OnInit {
   }
 
   async ngOnInit(): Promise<void> {
+    this.sectionTourService.registerTour({ title: 'Inicio', steps: stepsIntro }, this.destroyRef);
+    this.sectionTourService.registerSession(
+      () => ({
+        onComplete: () => {
+          try {
+            localStorage.setItem('dc_tour_home_completed', '1');
+          } catch {
+            // Ignore private-mode errors
+          }
+        },
+      }),
+      this.destroyRef,
+    );
+
     const agents = await this.agentCardService.getRandomAgentCard();
 
-    this.dailyAgentCard.set(agents[0]);
+    if (agents?.[0]) {
+      this.dailyAgentCard.set(agents[0]);
+    }
     const lessons = await this.lessonsService.getLessons({});
 
     this.lessons.set(lessons.rows);
+
+    try {
+      if (sessionStorage.getItem('dc_start_home_tour') === '1') {
+        sessionStorage.removeItem('dc_start_home_tour');
+        setTimeout(() => this.sectionTourService.start(), 450);
+      }
+    } catch {
+      // Ignore storage errors
+    }
   }
 
   public startTour(): void {
-    this.sectionTourService.registerTour({ title: 'Home', steps: stepsIntro }, this.destroyRef);
     void this.sectionTourService.start();
   }
 

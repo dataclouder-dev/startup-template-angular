@@ -117,6 +117,18 @@ Promise.all([
         provideDcTour({
           voiceStorageKey: 'template.tour.voice',
           voiceByDefault: false,
+          silent2dCharacter: true,
+          labels: {
+            next: 'Siguiente',
+            prev: 'Anterior',
+            done: 'Terminar',
+            skip: 'Saltar',
+            progress: '{{current}} de {{total}}',
+            sectionTour: 'Recorrido de esta sección',
+            thisSection: 'esta sección',
+            tabOf: section => `Pestaña de ${section}`,
+            generalWithOthers: others => `Recorrido general (también: ${others.join(', ')})`,
+          },
         }),
         provideHttpClient(withInterceptors([localJwtAuthInterceptor, paywall402Interceptor])),
         ...provideLocalJwtAuth({

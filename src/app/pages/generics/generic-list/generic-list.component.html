@@ -18,7 +18,7 @@
           <img width="120px" [src]="generic.image?.url || 'defaults/images/face-3.jpg'" alt="Live2D image" />
           <p class="m-0">{{ generic.description | slice : 0 : 250 }}...</p>
         </div>
-        <span>{{ generic?.auditable?.updatedAt | date : 'dd/MM/yyyy HH:mm' }}</span>
+        <span>{{ generic?.auditable?.updated?.at | date : 'dd/MM/yyyy HH:mm' }}</span>
       </p-card>
     </div>
     } @if (items().length === 0) {

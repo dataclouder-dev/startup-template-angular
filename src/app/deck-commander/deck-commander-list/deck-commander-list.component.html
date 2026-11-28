@@ -18,7 +18,7 @@
       </div>
       <p-card [header]="deckCommander.name">
         <p class="m-0">{{ deckCommander.description | slice : 0 : 250 }}...</p>
-        <span>{{ deckCommander?.auditable?.createdAt | date : 'dd/MM/yyyy HH:mm' }}</span>
+        <span>{{ deckCommander?.auditable?.created?.at | date : 'dd/MM/yyyy HH:mm' }}</span>
       </p-card>
     </div>
     } @if (DeckCommanders().length === 0) {

@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import {
@@ -40,6 +40,7 @@ import {
   codeWorkingSharp,
   colorPaletteOutline,
   colorPaletteSharp,
+  compassOutline,
   flaskOutline,
   flaskSharp,
   home,
@@ -64,8 +65,10 @@ import { DcAnalyticsService } from '@dataclouder/ngx-analytics';
 import { LocalJwtAuthService, PlanIconPipe } from '@dataclouder/ngx-auth';
 import { APP_CONFIG } from '@dataclouder/ngx-core';
 import { AppPricing, PaywallDialogComponent } from '@dataclouder/ngx-payment';
+import { SectionTourService, TourStageComponent } from '@dataclouder/ngx-tour';
 import { BRAND_CONFIG } from 'src/app/core/brand-config';
 import { AppUserService } from 'src/app/services/app-user.service';
+import { TourGuideService } from 'src/app/services/tour-guide.service';
 import { PwaInstallComponent } from '../components/pwa-install/pwa-install.component';
 
 @Component({
@@ -102,16 +105,19 @@ import { PwaInstallComponent } from '../components/pwa-install/pwa-install.compo
     FormsModule,
     PwaInstallComponent,
     PaywallDialogComponent,
+    TourStageComponent,
     ToggleSwitchModule,
     PlanIconPipe,
   ],
 })
-export class IonicLayoutComponent {
+export class IonicLayoutComponent implements OnInit {
   private readonly localJwtAuthService = inject(LocalJwtAuthService);
   private readonly router = inject(Router);
   private readonly actionSheetController = inject(ActionSheetController);
   private readonly menuController = inject(MenuController);
   private readonly config = inject(APP_CONFIG);
+  private readonly tourGuide = inject(TourGuideService);
+  public readonly sectionTour = inject(SectionTourService);
   public readonly analytics = inject(DcAnalyticsService);
   public readonly brand = inject(BRAND_CONFIG);
   public readonly userService = inject(AppUserService);
@@ -170,6 +176,7 @@ export class IonicLayoutComponent {
       sparklesSharp,
       colorPaletteOutline,
       colorPaletteSharp,
+      compassOutline,
       menu,
       menuOutline,
       close,
@@ -177,6 +184,10 @@ export class IonicLayoutComponent {
 
     this.isDarkMode = localStorage.getItem('darkMode') === 'true';
     this.initializeDarkMode();
+  }
+
+  public ngOnInit(): void {
+    void this.tourGuide.ensureLoaded();
   }
 
   public async logout(): Promise<void> {

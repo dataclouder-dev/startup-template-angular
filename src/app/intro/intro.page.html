@@ -1,25 +1,77 @@
 <ion-content [fullscreen]="true">
-  <swiper-container [modules]="swiperModules" pagination="true" pagination-clickable="true" space-between="30" navigation="true">
-    @for (slide of brand.intro.slides; track slide.title) {
-      <swiper-slide>
-        <div class="intro-slide">
-          <div class="intro-card">
-            <div class="intro-icon">
-              <i [class]="slide.icon" aria-hidden="true"></i>
-            </div>
-            <h2>{{ slide.title }}</h2>
-            <p>{{ slide.subtitle }}</p>
-          </div>
-        </div>
-      </swiper-slide>
-    }
-  </swiper-container>
-</ion-content>
+  <div class="intro-shell">
+    <div class="intro-brand">{{ brand.brandName }}</div>
 
-<ion-footer collapse="fade">
-  <ion-toolbar>
-    <ion-button expand="block" shape="round" size="large" [routerLink]="['/', routeNames.Auth, routeNames.Signup]">
-      <ion-text>{{ brand.intro.ctaLabel }}</ion-text>
-    </ion-button>
-  </ion-toolbar>
-</ion-footer>
+    @if (pendingPromoCode(); as promo) {
+      <div class="intro-promo">
+        <dc-promo-banner
+          [code]="promo"
+          message="Se activará automáticamente al terminar tu bienvenida."
+          ctaLabel="" />
+      </div>
+    }
+
+    <dc-onboarding-frame
+      [steps]="steps"
+      [step]="currentStep()"
+      [canAdvance]="canAdvance()"
+      [loading]="isSaving()"
+      [showFinishButton]="true"
+      finishLabel="Entrar a mi espacio"
+      (goTo)="goToStep($event)"
+      (prev)="prevStep()"
+      (next)="nextStep()"
+      (finish)="completeOnboarding()">
+      @switch (currentStep()) {
+        @case (1) {
+          <div class="intro-step">
+            <h2>¿Cómo te gustaría que te llamemos?</h2>
+            <p class="intro-muted">Lo usaremos para personalizar tus lecciones y tus sesiones de práctica con IA.</p>
+            <input
+              pInputText
+              type="text"
+              class="intro-input"
+              [value]="displayName()"
+              placeholder="Ej. Alex"
+              (input)="onNameInput($event)"
+              (keydown.enter)="nextStep()" />
+          </div>
+        }
+
+        @case (2) {
+          <div class="intro-step">
+            <h2>¿Cuál es tu punto de partida?</h2>
+            <p class="intro-muted">Esto nos ayuda a recomendarte el ritmo adecuado desde hoy.</p>
+            <div class="level-grid">
+              @for (item of levelChoices; track item.value) {
+                <button
+                  type="button"
+                  class="level-card"
+                  [class.is-selected]="selectedLevel() === item.value"
+                  (click)="selectedLevel.set(item.value)">
+                  <span class="level-badge">{{ item.badge }}</span>
+                  <strong>{{ item.label }}</strong>
+                  <span>{{ item.desc }}</span>
+                </button>
+              }
+            </div>
+          </div>
+        }
+
+        @case (3) {
+          <div class="intro-step intro-ready">
+            <img class="guide-avatar" [src]="guideAvatarUrl()" [alt]="guideName()" />
+            <h2>¡Todo listo, {{ displayName().trim() || 'bienvenido' }}!</h2>
+            <p class="intro-muted">
+              <strong>{{ guideName() }}</strong> te acompañará en tus sesiones de práctica y te mostrará cómo sacarle el máximo provecho a {{ brand.brandName }}.
+            </p>
+            <label class="tour-toggle">
+              <input type="checkbox" [checked]="takeTour()" (change)="onTourToggle($event)" />
+              <span>Hacer el recorrido guiado de 30 segundos al entrar</span>
+            </label>
+          </div>
+        }
+      }
+    </dc-onboarding-frame>
+  </div>
+</ion-content>

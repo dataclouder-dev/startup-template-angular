@@ -48,6 +48,12 @@
           <ion-title> {{ projectName }}</ion-title>
 
           <ion-buttons slot="end">
+            @if (sectionTour.launchHint(); as hint) {
+              <ion-button (click)="sectionTour.start()" [attr.aria-label]="'Iniciar recorrido de ' + hint.title" [title]="hint.detail">
+                <ion-icon name="compass-outline" slot="icon-only"></ion-icon>
+              </ion-button>
+            }
+
             <app-pwa-install />
 
             <p-toggleswitch [(ngModel)]="isDarkMode" (onChange)="toggleDarkMode()">
@@ -80,23 +86,25 @@
       </ion-content>
 
       <ion-tab-bar slot="bottom">
-        <ion-tab-button id="home-tab" tab="home" (click)="navigateTo('page/home')">
+        <ion-tab-button id="home-tab" data-tour="nav-home" tab="home" (click)="navigateTo('page/home')">
           <ion-icon name="home"></ion-icon>
           Inicio
         </ion-tab-button>
 
-        <ion-tab-button tab="lessons" (click)="navigateTo('page/lessons')">
+        <ion-tab-button data-tour="nav-lessons" tab="lessons" (click)="navigateTo('page/lessons')">
           <ion-icon name="book-outline"></ion-icon>
           Lecciones
         </ion-tab-button>
 
-        <ion-tab-button tab="agents" (click)="navigateTo('page/agents')">
+        <ion-tab-button data-tour="nav-agents" tab="agents" (click)="navigateTo('page/agents')">
           <ion-icon name="chatbubble-ellipses"></ion-icon>
           Práctica IA
         </ion-tab-button>
       </ion-tab-bar>
     </div>
   </ion-split-pane>
+
+  <dc-tour-stage />
 
   <dc-paywall-dialog
     [currency]="brand.chargeCurrency"
