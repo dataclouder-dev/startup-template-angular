@@ -66,7 +66,19 @@ export class ProfileComponent {
     audioSpeed: AudioSpeed.Regular,
   });
 
-  public saveData(event: unknown) {
-    console.log(event);
+  public async saveData(event: unknown): Promise<void> {
+    if (!event || typeof event !== 'object') return;
+    try {
+      await this.userService.updatePartialUserServer(event as Record<string, unknown>);
+      this.toastService.success({
+        title: 'Perfil actualizado',
+        subtitle: 'Tus cambios se guardaron correctamente.',
+      });
+    } catch {
+      this.toastService.error({
+        title: 'No se pudo guardar',
+        subtitle: 'Inténtalo de nuevo en unos momentos.',
+      });
+    }
   }
 }

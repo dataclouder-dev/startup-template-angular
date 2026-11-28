@@ -1,13 +1,15 @@
 import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { DcAnalyticsService } from '@dataclouder/ngx-analytics';
 import { LocalJwtAuthService, PlanType, TokenStatus } from '@dataclouder/ngx-auth';
-import { APP_CONFIG, TOAST_ALERTS_TOKEN } from '@dataclouder/ngx-core';
-import { NGXStripeService, PricingStorefrontComponent } from '@dataclouder/ngx-payment';
+import { TOAST_ALERTS_TOKEN } from '@dataclouder/ngx-core';
+import { AppPricing, NGXStripeService, PricingStorefrontComponent } from '@dataclouder/ngx-payment';
 import { ButtonModule } from 'primeng/button';
 import { CardModule } from 'primeng/card';
 import { MessageModule } from 'primeng/message';
 import { TagModule } from 'primeng/tag';
+import { BRAND_CONFIG } from 'src/app/core/brand-config';
 import { AppUserService } from 'src/app/services/app-user.service';
 
 @Component({
@@ -72,21 +74,23 @@ import { AppUserService } from 'src/app/services/app-user.service';
       </p-card>
 
       <dc-pricing-storefront
-        [currency]="'mxn'"
+        [currency]="brand.chargeCurrency"
         [showPortalButton]="true"
         ctaLabel="Suscribirme ahora"
         portalTitle="Gestiona tu facturación"
         portalSubtitle="Actualiza tu tarjeta, descarga recibos o cancela tu suscripción en cualquier momento desde Stripe."
-        portalButtonLabel="Abrir portal de Stripe" />
+        portalButtonLabel="Abrir portal de Stripe"
+        (planSelected)="onPlanSelected($event)" />
     </div>
   `,
 })
 export class BillingComponent implements OnInit {
   public readonly userService = inject(AppUserService);
+  public readonly brand = inject(BRAND_CONFIG);
   private readonly stripeService = inject(NGXStripeService);
   private readonly authService = inject(LocalJwtAuthService);
+  private readonly analytics = inject(DcAnalyticsService);
   private readonly toastService = inject(TOAST_ALERTS_TOKEN);
-  private readonly config = inject(APP_CONFIG);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
 
@@ -97,7 +101,7 @@ export class BillingComponent implements OnInit {
   public readonly currentPlanLabel = computed(() => {
     const type = this.userService.getPlan();
     if (this.userService.isPremium() || type === PlanType.Premium) {
-      return `${this.config.projectName || 'Plan'} Premium`;
+      return `${this.brand.brandName} Premium`;
     }
     return 'Plan Básico';
   });
@@ -116,6 +120,16 @@ export class BillingComponent implements OnInit {
     }
   }
 
+  public onPlanSelected(plan: AppPricing): void {
+    const amount = this.brand.chargeCurrency === 'usd' ? Number(plan.priceUSD) || 0 : Number(plan.priceMXN) || 0;
+    this.analytics.track('checkout_start', {
+      planId: plan.id || String(plan.months),
+      months: plan.months,
+      value: amount,
+      currency: this.brand.chargeCurrency.toUpperCase(),
+    });
+  }
+
   private async confirmCheckoutSession(sessionId: string): Promise<void> {
     this.activatingPayment.set(true);
     this.activationError.set('');
@@ -132,6 +146,12 @@ export class BillingComponent implements OnInit {
         if (claims && (claims.status === TokenStatus.Welcome || claims.plan?.type === PlanType.Premium)) {
           await this.authService.refreshSession();
           await this.userService.refreshUserFromServer(true);
+
+          this.analytics.track('purchase', {
+            sessionId,
+            plan: claims.plan?.type || PlanType.Premium,
+            currency: this.brand.chargeCurrency.toUpperCase(),
+          });
 
           await this.router.navigate([], {
             relativeTo: this.route,

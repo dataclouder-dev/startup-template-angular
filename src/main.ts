@@ -25,6 +25,7 @@ import { provideDcTour } from '@dataclouder/ngx-tour';
 import { provideMasterState } from '@dataclouder/ngx-knowledge';
 import { UserService } from '@dataclouder/ngx-users';
 // Local
+import { BRAND_CONFIG, DEFAULT_BRAND_CONFIG, IBrandConfig, mergeBrandConfig } from './app/core/brand-config';
 import { ToastAlertService } from './app/services/toast.service';
 import { MyPreset } from './mypreset';
 import { routes } from './app/app.routes';
@@ -45,21 +46,27 @@ interface TemplateAppConfig extends IAppConfig {
   };
 }
 
-fetch('/config.json')
-  .then(response => response.json())
-  .then((config: TemplateAppConfig) => {
-    bootstrapApplication(AppComponent, {
-      providers: [
-        { provide: APP_CONFIG, useValue: config },
+Promise.all([
+  fetch('/config.json').then(response => response.json() as Promise<TemplateAppConfig>),
+  fetch('/brand.config.json')
+    .then(response => (response.ok ? (response.json() as Promise<Partial<IBrandConfig>>) : DEFAULT_BRAND_CONFIG))
+    .catch(() => DEFAULT_BRAND_CONFIG),
+]).then(([config, rawBrand]) => {
+  const brand = mergeBrandConfig(rawBrand, config.projectName);
 
-        { provide: UserService, useExisting: AppUserService },
-        {
-          provide: DC_PRICING_ADMIN_CONFIG,
-          useValue: {
-            chargeCurrency: 'mxn',
-            draftDefaults: { months: 1, priceMXN: 199, priceUSD: 10 },
-          },
+  bootstrapApplication(AppComponent, {
+    providers: [
+      { provide: APP_CONFIG, useValue: config },
+      { provide: BRAND_CONFIG, useValue: brand },
+
+      { provide: UserService, useExisting: AppUserService },
+      {
+        provide: DC_PRICING_ADMIN_CONFIG,
+        useValue: {
+          chargeCurrency: brand.chargeCurrency,
+          draftDefaults: { months: 1, priceMXN: 199, priceUSD: 10 },
         },
+      },
         {
           provide: DC_ENTITY_ACTION_POLICY,
           useFactory: () => {
@@ -124,7 +131,7 @@ fetch('/config.json')
           appId: config.analytics?.appId || 'startup-template',
           metaPixelId: config.analytics?.metaPixelId,
           googleTagId: config.analytics?.googleTagId,
-          autoPageViews: false,
+          autoPageViews: true,
         }),
         { provide: RouteReuseStrategy, useClass: IonicRouteStrategy },
         provideIonicAngular(),

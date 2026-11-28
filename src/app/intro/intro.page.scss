@@ -1,76 +1,56 @@
-.text-in-view{
-    color: blueviolet;
-    padding: 15px;
+.intro-slide {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100%;
+  padding: 2rem 1.5rem;
+  background: radial-gradient(circle at top, rgba(168, 85, 247, 0.14), transparent 60%), var(--p-surface-ground, #f8fafc);
 }
 
-.color-white{
-    background: linear-gradient(to bottom, rgba(255, 255, 255, 0), white); /* Adjust transparency as needed */
+.intro-card {
+  max-width: 28rem;
+  text-align: center;
+  padding: 2rem 1.5rem;
+  border-radius: 1.5rem;
+  background: var(--p-content-background, #ffffff);
+  border: 1px solid var(--p-content-border-color, #e2e8f0);
+  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.08);
 
+  h2 {
+    margin: 0 0 0.75rem;
+    font-size: 1.5rem;
+    font-weight: 700;
+  }
+
+  p {
+    margin: 0;
+    color: var(--p-text-muted-color, #64748b);
+    line-height: 1.6;
+  }
 }
 
-.image{
-    // background-image: url('/background/1w.jpg');
-    background-position: center;
-    background-size: cover;
-    background-repeat: no-repeat;
+.intro-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 4rem;
+  height: 4rem;
+  border-radius: 1rem;
+  margin-bottom: 1.25rem;
+  background: color-mix(in srgb, var(--p-primary-color, #7c3aed) 14%, transparent);
+  color: var(--p-primary-color, #7c3aed);
 
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    padding-top: 75vh;
+  i {
+    font-size: 1.75rem;
+  }
 }
 
-.image-2{
-    // background-image: url('/background/2w.jpg');
-    background-position: center;
-    background-size: cover;
-    background-repeat: no-repeat;
-
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    padding-top: 75vh;
-
+ion-content {
+  swiper-container {
+    height: 100%;
+  }
 }
 
-.center{
-    // height: 100vh;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    margin-top: 70%;
-}
-ion-footer{
-    ion-toolbar{
-        --background: #ffffff;
-        padding: 10px;
-        --border-color: #ffffff;
-
-    }
-}
-
-ion-content{
-    --background: #f4f4f4;
-    swiper-container{
-        --swiper-pagination-color: #000;
-        height: 100%;
-
-        div{
-            height: 100%;
-        }
-    }
-}
-
-swiper-container::part(bullet-active){
-    margin-bottom: 1vh;
-    width: 40px;
-    border-radius: 4px;
-}
-
-swiper-container::part(bullet){
-    margin-bottom: 1vh;
-    width: 15px;
-    border-radius: 4px;
-    background: #d70000;
-    opacity: 1;
+ion-footer ion-toolbar {
+  padding: 0.75rem 1rem;
 }

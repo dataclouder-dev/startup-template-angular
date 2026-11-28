@@ -1,19 +1,19 @@
 <div class="ion-page" id="main-content">
   <ion-header [translucent]="true" class="ion-no-border">
-    <ion-toolbar color="transparent" style="--background: rgba(5, 5, 5, 0.8); backdrop-filter: blur(20px);">
+    <ion-toolbar color="transparent" style="--background: rgba(5, 5, 5, 0.85); backdrop-filter: blur(20px);">
       <ion-title>
         <div style="display: flex; align-items: center; gap: 12px">
           <ion-img src="icon/logo.svg" style="width: 32px; height: 32px; filter: drop-shadow(0 0 8px rgba(168, 85, 247, 0.5))"></ion-img>
-          <span style="font-weight: 800; letter-spacing: -0.02em; font-size: 1.2rem">{{ projectName }}</span>
+          <span style="font-weight: 800; letter-spacing: -0.02em; font-size: 1.2rem">{{ brand.brandName }}</span>
         </div>
       </ion-title>
 
       <ion-buttons slot="end">
         <ion-button shape="round" fill="clear" (click)="goToSignin()" style="font-weight: 600">
-          <ion-text color="light">Sign In</ion-text>
+          <ion-text color="light">Iniciar sesión</ion-text>
         </ion-button>
-        <ion-button shape="round" fill="solid" (click)="goToSignup()" class="primary-button" style="margin-left: 12px">
-          <ion-text>Get Started</ion-text>
+        <ion-button shape="round" fill="solid" (click)="goToSignup('navbar')" class="primary-button" style="margin-left: 12px">
+          <ion-text>Empezar gratis</ion-text>
         </ion-button>
       </ion-buttons>
     </ion-toolbar>
@@ -21,169 +21,155 @@
 
   <ion-content [fullscreen]="true">
     <div class="landing-container">
-      
-      <!-- Hero Section -->
+      <!-- Hero (edita este HTML directamente para personalizar tu producto) -->
       <section class="hero-section">
         <div class="badge">
           <ion-icon name="sparkles"></ion-icon>
-          <span>The new way of AI Interaction</span>
+          <span>Aprendizaje práctico con IA</span>
         </div>
-        <h1 class="gradient-text">Agentic Persona Engineering</h1>
+        <h1 class="gradient-text">Domina tu siguiente reto practicando en situaciones reales</h1>
         <p class="subtitle">
-          AI agents with personality, voice, and visual appearance that help you 
-          master any skill through simulated conversation.
+          Lecciones interactivas calificadas, repaso espaciado y conversaciones simuladas por voz con retroalimentación inmediata.
         </p>
-        
-        <div class="cta-group">
-          <ion-button (click)="goToSignup()" class="primary-button" style="--width: 200px">
-            Start Practicing
-          </ion-button>
-          <ion-button (click)="openUrl('https://home.control.markets')" fill="outline" class="secondary-button" style="--width: 200px">
-            Explore Demos
-          </ion-button>
-        </div>
 
-        <div class="feature-image-container" style="margin-top: 60px">
-          <img src="landing/hero.png" alt="Agentic Persona Hero" />
-          <div class="overlay">
-            <h2 class="gradient-text">Character-Driven Architectures</h2>
-          </div>
+        <div class="cta-group">
+          <ion-button (click)="goToSignup('hero')" class="primary-button" style="--width: 220px">
+            Empezar gratis
+          </ion-button>
+          <ion-button (click)="scrollToPricing()" fill="outline" class="secondary-button" style="--width: 220px">
+            Ver planes
+          </ion-button>
         </div>
       </section>
 
-      <!-- core concept -->
+      <!-- Pilares -->
       <section>
-        <div style="text-align: center; margin-bottom: 60px">
-          <h2 style="font-size: 3rem; margin-bottom: 16px">The Open Source Framework</h2>
-          <p style="color: #94a3b8; max-width: 600px; margin: 0 auto; line-height: 1.6">
-            We've connected character card specs from Silly Tavern with Google Agent Card protocols to create a fundamentally new concept.
+        <div style="text-align: center; margin-bottom: 48px">
+          <h2 style="font-size: 2.5rem; margin-bottom: 12px">Cómo funciona</h2>
+          <p style="color: #94a3b8; max-width: 640px; margin: 0 auto; line-height: 1.6">
+            Tres capas diseñadas para convertir la teoría en hábito diario medible.
           </p>
         </div>
 
         <div class="features-grid">
-          @for (feature of features; track feature.title) {
-            <div class="feature-card">
-              <ion-icon [name]="feature.icon"></ion-icon>
-              <h3>{{ feature.title }}</h3>
-              <p>{{ feature.description }}</p>
-            </div>
-          }
+          <div class="feature-card">
+            <i class="pi pi-book" style="font-size: 2rem; color: #a855f7; display: block; margin-bottom: 18px" aria-hidden="true"></i>
+            <h3>Lecciones interactivas</h3>
+            <p>Ejercicios prácticos guiados y evaluados automáticamente para avanzar sin perder tiempo.</p>
+          </div>
+          <div class="feature-card">
+            <i class="pi pi-microphone" style="font-size: 2rem; color: #a855f7; display: block; margin-bottom: 18px" aria-hidden="true"></i>
+            <h3>Simulaciones con IA por voz</h3>
+            <p>Practica escenarios reales bajo presión con personajes entrenados que te dan retroalimentación al instante.</p>
+          </div>
+          <div class="feature-card">
+            <i class="pi pi-chart-line" style="font-size: 2rem; color: #a855f7; display: block; margin-bottom: 18px" aria-hidden="true"></i>
+            <h3>Progreso y repaso inteligente</h3>
+            <p>Registra tu racha diaria y refuerza los conceptos clave justo antes de olvidarlos.</p>
+          </div>
         </div>
       </section>
 
-      <!-- Use Cases -->
-      <section style="background: rgba(168, 85, 247, 0.03); border-radius: 48px; padding: 80px 40px;">
-        <div style="text-align: center; margin-bottom: 60px">
-          <h2 class="gradient-text">Master Any Skill</h2>
-          <p style="color: #94a3b8">Real-world scenarios simulated by hyper-realistic personas.</p>
-        </div>
-
-        <div class="services-grid">
-          @for (useCase of useCases; track useCase.title) {
-            <div class="glass-card" style="text-align: left">
-              <div style="background: rgba(168, 85, 247, 0.1); width: 50px; height: 50px; border-radius: 12px; display: flex; align-items: center; justify-content: center; margin-bottom: 24px">
-                <ion-icon [name]="useCase.icon" style="font-size: 24px; color: #a855f7"></ion-icon>
-              </div>
-              <h3>{{ useCase.title }}</h3>
-              <p style="color: #94a3b8; line-height: 1.6">{{ useCase.description }}</p>
-            </div>
-          }
-        </div>
-      </section>
-
-      <!-- Process Section -->
-      <section class="profile-section">
-        <div class="feature-image-container" style="flex: 1; border-radius: 24px">
-          <img src="landing/mastery.png" alt="Skill Mastery Process" />
-        </div>
-        
+      <!-- Pasos -->
+      <section class="profile-section" style="background: rgba(168, 85, 247, 0.04); border-radius: 32px;">
         <div class="profile-content">
-          <h2 class="gradient-text">The Creative Flow</h2>
-          <div style="display: flex; flex-direction: column; gap: 32px; margin-top: 40px">
-            <div style="display: flex; gap: 24px; align-items: flex-start">
-              <div style="background: #a855f7; color: white; width: 32px; height: 32px; border-radius: 50%; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-weight: bold">1</div>
+          <h2 class="gradient-text">Tu ruta en 3 pasos</h2>
+          <div style="display: flex; flex-direction: column; gap: 28px; margin-top: 32px">
+            <div style="display: flex; gap: 20px; align-items: flex-start">
+              <div
+                style="background: #a855f7; color: white; width: 32px; height: 32px; border-radius: 50%; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-weight: bold">
+                1
+              </div>
               <div>
-                <h4 style="margin: 0; font-size: 1.2rem">Set Your Goal</h4>
-                <p style="margin: 8px 0 0; color: #94a3b8">Define what you want to achieve or the situation you want to navigate.</p>
+                <h4 style="margin: 0; font-size: 1.15rem">Define tu objetivo</h4>
+                <p style="margin: 6px 0 0; color: #94a3b8">Configura tu punto de partida en menos de un minuto y recibe tu ruta recomendada.</p>
               </div>
             </div>
-            <div style="display: flex; gap: 24px; align-items: flex-start">
-              <div style="background: #a855f7; color: white; width: 32px; height: 32px; border-radius: 50%; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-weight: bold">2</div>
+            <div style="display: flex; gap: 20px; align-items: flex-start">
+              <div
+                style="background: #a855f7; color: white; width: 32px; height: 32px; border-radius: 50%; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-weight: bold">
+                2
+              </div>
               <div>
-                <h4 style="margin: 0; font-size: 1.2rem">Practice with Feedback</h4>
-                <p style="margin: 8px 0 0; color: #94a3b8">Interact with simulated personas that give you real-time hints and critique.</p>
+                <h4 style="margin: 0; font-size: 1.15rem">Entrena cada día</h4>
+                <p style="margin: 6px 0 0; color: #94a3b8">Combina lecciones breves con sesiones cortas de conversación simulada.</p>
               </div>
             </div>
-            <div style="display: flex; gap: 24px; align-items: flex-start">
-              <div style="background: #a855f7; color: white; width: 32px; height: 32px; border-radius: 50%; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-weight: bold">3</div>
+            <div style="display: flex; gap: 20px; align-items: flex-start">
+              <div
+                style="background: #a855f7; color: white; width: 32px; height: 32px; border-radius: 50%; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-weight: bold">
+                3
+              </div>
               <div>
-                <h4 style="margin: 0; font-size: 1.2rem">Track Your Mastery</h4>
-                <p style="margin: 8px 0 0; color: #94a3b8">Visualize your progress and feel the accomplishment of real-world skill growth.</p>
+                <h4 style="margin: 0; font-size: 1.15rem">Mide tu avance real</h4>
+                <p style="margin: 6px 0 0; color: #94a3b8">Observa cómo sube tu dominio semana a semana y desbloquea escenarios más retadores.</p>
               </div>
             </div>
           </div>
         </div>
       </section>
 
-      <!-- Author Bio -->
-      <section class="profile-section" style="background: rgba(255, 255, 255, 0.02); border: 1px solid rgba(255, 255, 255, 0.05); border-radius: 32px;">
-        <div class="profile-content">
-          <div class="badge" style="margin-bottom: 16px">
-            <span>The Creator</span>
-          </div>
-          <h2 style="font-size: 3rem; margin: 0 0 16px;">Adamo Figueroa</h2>
-          <p style="font-size: 1.2rem; color: #e2e8f0; margin-bottom: 24px">
-            Full-stack engineer, AI & Data specialist with 10 years of building enterprise systems at scale.
+      <!-- Precios conectados al catálogo real de @dataclouder/ngx-payment -->
+      <section id="pricing-section">
+        <div style="text-align: center; margin-bottom: 40px">
+          <h2 class="gradient-text" style="font-size: 2.5rem; margin-bottom: 12px">Planes claros, sin sorpresas</h2>
+          <p style="color: #94a3b8; max-width: 640px; margin: 0 auto; line-height: 1.6">
+            Empieza gratis sin tarjeta de crédito y pasa a Premium cuando quieras práctica ilimitada.
           </p>
-          <p>
-            A Swiss Army knife developer with deep experience in Python, Angular, AI orchestration, and Google Cloud. I build the quickest POCs and MVPs of the Wild West 🤠.
-          </p>
-          
-          <div style="display: flex; gap: 16px; margin-top: 32px">
-            <ion-button (click)="openUrl('https://resume.adamo-figueroa.workers.dev')" fill="outline" class="secondary-button">
-              View Portfolio
-            </ion-button>
-          </div>
         </div>
 
-        <div class="profile-stats">
-          <div class="stat-card">
-            <span>10+</span>
-            <label>Years Exp</label>
-          </div>
-          <div class="stat-card">
-            <span>GCP</span>
-            <label>Expert</label>
-          </div>
-          <div class="stat-card">
-            <span>Open</span>
-            <label>Source</label>
-          </div>
-          <div class="stat-card">
-            <span>AI</span>
-            <label>Orchestrator</label>
-          </div>
-        </div>
+        <dc-pricing-storefront
+          [currency]="brand.chargeCurrency"
+          [autoCheckout]="false"
+          [showPortalButton]="false"
+          ctaLabel="Empezar gratis"
+          (planSelected)="onLandingPlanSelected($event)" />
+      </section>
+
+      <!-- Preguntas frecuentes -->
+      <section style="max-width: 820px; margin-inline: auto">
+        <h2 style="text-align: center; font-size: 2.2rem; margin-bottom: 32px">Preguntas frecuentes</h2>
+        <p-accordion value="gratis">
+          <p-accordion-panel value="gratis">
+            <p-accordion-header>¿Necesito tarjeta para empezar?</p-accordion-header>
+            <p-accordion-content>
+              <p style="margin: 0; line-height: 1.6">
+                No. Puedes crear tu cuenta gratuita en segundos con tu correo electrónico o Google y probar las lecciones y sesiones iniciales sin tarjeta.
+              </p>
+            </p-accordion-content>
+          </p-accordion-panel>
+
+          <p-accordion-panel value="cancelar">
+            <p-accordion-header>¿Puedo cancelar mi suscripción cuando quiera?</p-accordion-header>
+            <p-accordion-content>
+              <p style="margin: 0; line-height: 1.6">
+                Sí. Desde tu sección de Suscripción abres el portal seguro de Stripe para actualizar tu método de pago, descargar recibos o cancelar en un clic.
+              </p>
+            </p-accordion-content>
+          </p-accordion-panel>
+
+          <p-accordion-panel value="dispositivos">
+            <p-accordion-header>¿Funciona en teléfono y computadora?</p-accordion-header>
+            <p-accordion-content>
+              <p style="margin: 0; line-height: 1.6">
+                Sí. Funciona directo en cualquier navegador móvil o de escritorio y puedes instalarla en tu pantalla de inicio como aplicación web.
+              </p>
+            </p-accordion-content>
+          </p-accordion-panel>
+        </p-accordion>
       </section>
 
       <!-- Footer -->
       <footer class="landing-footer">
-        <div style="margin-bottom: 40px">
-          <h3 class="gradient-text" style="font-size: 2rem">Let's Connect</h3>
-          <p style="color: #94a3b8">I'm open to conversations about the future of Agentic Personas.</p>
+        <div class="footer-links">
+          <a routerLink="/privacy-policy">Política de privacidad</a>
+          <a routerLink="/terms">Términos y condiciones</a>
+          <a [href]="'mailto:' + brand.supportEmail">Soporte</a>
         </div>
 
-        <div class="footer-links">
-          <a (click)="openUrl('https://home.control.markets')">Demos</a>
-          <a (click)="openUrl('https://resume.adamo-figueroa.workers.dev')">Resume</a>
-          <!-- <a href="/privacy">Privacy</a> -->
-          <!-- <a href="/terms">Terms</a> -->
-        </div>
-        
-        <p style="color: #64748b; font-size: 0.9rem">© 2026 {{ projectName }}. All rights reserved.</p>
+        <p style="color: #64748b; font-size: 0.9rem">© {{ currentYear }} {{ brand.brandName }}. Todos los derechos reservados.</p>
         <p class="version-info" style="margin-top: 12px; font-size: 0.8rem; opacity: 0.5">{{ version }} - {{ envName }}</p>
       </footer>
-
     </div>
   </ion-content>
 </div>

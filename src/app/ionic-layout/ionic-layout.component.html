@@ -67,7 +67,7 @@
                     style="left: -6px; bottom: 4px; position: absolute; color: rgb(255, 149, 0)"
                     [class]="userService.user()?.claims?.plan?.type | planIcon"></i>
 
-                  <img width="10px" alt="Silhouette of a person's head" [src]="user?.urlPicture || '/defaults/icons/default-avatar.png'" />
+                  <img width="10px" alt="Avatar de usuario" [src]="userService.user()?.urlPicture || '/defaults/icons/default-avatar.png'" />
                 </ion-avatar>
               </span>
             </ion-button>
@@ -82,17 +82,17 @@
       <ion-tab-bar slot="bottom">
         <ion-tab-button id="home-tab" tab="home" (click)="navigateTo('page/home')">
           <ion-icon name="home"></ion-icon>
-          Home
+          Inicio
         </ion-tab-button>
 
-        <ion-tab-button tab="eye" (click)="navigateTo('page/lessons')">
-          <ion-icon name="eye"></ion-icon>
-          Lessons
+        <ion-tab-button tab="lessons" (click)="navigateTo('page/lessons')">
+          <ion-icon name="book-outline"></ion-icon>
+          Lecciones
         </ion-tab-button>
 
-        <ion-tab-button tab="code-working" (click)="navigateTo('page/agents')">
+        <ion-tab-button tab="agents" (click)="navigateTo('page/agents')">
           <ion-icon name="chatbubble-ellipses"></ion-icon>
-          Agent Cards
+          Práctica IA
         </ion-tab-button>
       </ion-tab-bar>
     </div>
