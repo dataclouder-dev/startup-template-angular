@@ -25,7 +25,7 @@ import {
   search,
 } from 'ionicons/icons';
 
-import { ToastModule } from 'primeng/toast';
+import { ToastModule } from '@openng/optimus-ui/toast';
 import { AppUpdateService } from './services/app-update.service';
 
 @Component({

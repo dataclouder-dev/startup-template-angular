@@ -1,0 +1,30 @@
+import type { SimulationMinimapLabels } from '@dataclouder/ngx-agent-cards';
+
+export const SIMULATION_MINIMAP_LABELS_ES: SimulationMinimapLabels = {
+  you: 'Tú',
+  yourTurn: 'Tu turno',
+  deciding: 'El director decide quién responde…',
+  ended: 'La conversación terminó',
+  speaking: name => `Habla ${name}`,
+  chooseDestination: '¿A dónde quieres ir?',
+  destinations: 'Ir a',
+  reopenScorecard: 'Ver evaluación',
+  reasons: {
+    follow_up: 'continuaste la conversación',
+    only_seat: '',
+    addressed: 'le hablaste',
+    named: 'lo nombraste',
+    reply_to_question: 'te preguntó',
+    longest_silent: 'llevaba más tiempo en silencio',
+  },
+  turns: (spoken, max) => (max ? `Turno ${Math.min(spoken + 1, max)} de ${max}` : `Turno ${spoken + 1}`),
+  addressing: name => `Tu próximo mensaje es para ${name}`,
+  addressHint: 'Toca una foto para hablarle, o di su nombre (sin @).',
+  addressAction: name => `Hablarle a ${name}`,
+  lines: count => `${count}`,
+  criteria: 'Lo que mira el juez',
+  seatStates: { speaking: 'Habla', turn: 'Tiene el turno', waiting: 'Escucha' },
+  nextSpeaker: (name, byName) => (byName ? `Responderá ${name} (lo nombraste)` : `Hablando con ${name}`),
+  nextSpeakerAuto: 'Toca una foto arriba o di su nombre (sin @)',
+  evaluating: 'El evaluador está revisando tu partida…',
+};

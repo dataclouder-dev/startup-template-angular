@@ -1,7 +1,5 @@
-import { definePreset } from '@primeuix/themes';
-import Nora from '@primeuix/themes/nora';
-
-// import Aura from '@primeuix/themes/aura';
+import { definePreset } from '@openng/optimus-ui-themes';
+import Nora from '@openng/optimus-ui-themes/nora';
 
 export const MyPreset = definePreset(Nora, {
   semantic: {

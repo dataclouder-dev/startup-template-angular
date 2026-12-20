@@ -1,0 +1,262 @@
+:host {
+  display: block;
+}
+
+.sim-detail-page {
+  max-width: 68rem;
+  margin-inline: auto;
+  padding: 0 1rem 2.5rem;
+}
+
+.sim-error-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  border-radius: 0.75rem;
+  padding: 0.85rem 1rem;
+  background: color-mix(in srgb, #dc2626 14%, var(--p-content-background));
+  color: #dc2626;
+  border: 1px solid color-mix(in srgb, #dc2626 35%, transparent);
+}
+
+.sim-accent-text {
+  color: var(--p-primary-color);
+}
+
+.sim-hero {
+  position: relative;
+  min-height: 17.5rem;
+  border-radius: 1.25rem;
+  overflow: hidden;
+  border: 1px solid var(--p-content-border-color);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.14);
+  display: flex;
+}
+
+.sim-hero__bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  z-index: 0;
+}
+
+.sim-hero__fallback {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--p-primary-color) 32%, var(--p-surface-900)) 0%,
+    color-mix(in srgb, var(--p-surface-800) 92%, var(--p-primary-color)) 100%
+  );
+  z-index: 0;
+}
+
+.sim-hero__scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--p-surface-950) 46%, transparent) 0%,
+    color-mix(in srgb, var(--p-surface-950) 32%, transparent) 38%,
+    color-mix(in srgb, var(--p-surface-950) 90%, transparent) 100%
+  );
+  z-index: 1;
+}
+
+.sim-hero__content {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 1.25rem;
+  width: 100%;
+  padding: 1.25rem 1.5rem 1.5rem;
+  box-sizing: border-box;
+}
+
+.sim-hero__top-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.sim-hero__place,
+.sim-hero__phase {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.3rem 0.75rem;
+  border-radius: 9999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--p-surface-0);
+  background: color-mix(in srgb, var(--p-surface-950) 70%, transparent);
+  border: 1px solid color-mix(in srgb, var(--p-surface-0) 20%, transparent);
+
+  i {
+    font-size: 0.78rem;
+    color: var(--p-primary-300);
+  }
+}
+
+.sim-hero__main {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.25rem;
+}
+
+.sim-hero__text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  flex: 1 1 20rem;
+  min-width: 0;
+}
+
+.sim-hero__title {
+  margin: 0;
+  font-size: clamp(1.35rem, 2.4vw, 1.85rem);
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--p-surface-0);
+}
+
+.sim-hero__desc {
+  margin: 0;
+  font-size: 0.94rem;
+  line-height: 1.5;
+  color: color-mix(in srgb, var(--p-surface-0) 88%, transparent);
+  max-width: 44rem;
+}
+
+.sim-hero__cast {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.85rem;
+
+  &.is-crowded .sim-hero__avatar {
+    width: 58px;
+    height: 58px;
+  }
+}
+
+.sim-hero__actor {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+  max-width: 6.25rem;
+}
+
+.sim-hero__avatar {
+  width: 72px;
+  height: 72px;
+  border-radius: 9999px;
+  object-fit: cover;
+  object-position: top center;
+  border: 2px solid color-mix(in srgb, var(--p-surface-0) 88%, transparent);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+  background: var(--p-surface-800);
+}
+
+.sim-hero__avatar--placeholder {
+  display: grid;
+  place-items: center;
+  color: var(--p-surface-200);
+  font-size: 1.4rem;
+}
+
+.sim-hero__actor-name {
+  max-width: 100%;
+  padding: 0.15rem 0.55rem;
+  border-radius: 9999px;
+  background: color-mix(in srgb, var(--p-surface-950) 76%, transparent);
+  color: var(--p-surface-0);
+  font-size: 0.76rem;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sim-cast-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.sim-role-card {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 0.85rem 1rem;
+  border-radius: 0.9rem;
+  border: 1px solid var(--p-content-border-color);
+  background: var(--p-content-background);
+}
+
+.sim-role-card--human {
+  border-color: color-mix(in srgb, var(--p-primary-color) 35%, var(--p-content-border-color));
+  background: color-mix(in srgb, var(--p-primary-color) 6%, var(--p-content-background));
+}
+
+.sim-role-card__avatar {
+  width: 60px;
+  height: 60px;
+  flex: none;
+  border-radius: 9999px;
+  object-fit: cover;
+  object-position: top center;
+  border: 1px solid var(--p-content-border-color);
+  background: var(--p-content-hover-background);
+}
+
+.sim-role-card__avatar--human,
+.sim-role-card__avatar--placeholder {
+  display: grid;
+  place-items: center;
+  font-size: 1.3rem;
+  color: var(--p-text-muted-color);
+}
+
+.sim-role-card__avatar--human {
+  color: var(--p-primary-color);
+  background: color-mix(in srgb, var(--p-primary-color) 14%, transparent);
+}
+
+.sim-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 1.15rem;
+  border-radius: 1rem;
+  border: 1px solid var(--p-content-border-color);
+  background: var(--p-content-background);
+}
+
+.sim-criteria-list {
+  margin: 0;
+  padding-left: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  font-size: 0.9rem;
+  line-height: 1.45;
+  color: var(--p-text-color);
+}
+
+.sim-place-thumb {
+  width: 100%;
+  height: 11rem;
+  object-fit: cover;
+  border-radius: 0.75rem;
+  border: 1px solid var(--p-content-border-color);
+}

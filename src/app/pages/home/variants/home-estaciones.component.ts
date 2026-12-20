@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
-import { ButtonModule } from 'primeng/button';
-import { TagModule } from 'primeng/tag';
+import { ButtonModule } from '@openng/optimus-ui/button';
+import { TagModule } from '@openng/optimus-ui/tag';
 import { AgentCardUI, IAgentCard } from '@dataclouder/ngx-agent-cards';
 import { DcStationDirective, DcStationMeta, DcStoryHomeComponent } from '@dataclouder/ngx-core';
 import { DcLessonCardComponent, ILesson } from '@dataclouder/ngx-lessons';

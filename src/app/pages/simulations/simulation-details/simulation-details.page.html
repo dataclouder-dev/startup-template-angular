@@ -1,0 +1,216 @@
+<dc-details-bar backTo="/page/simulations" [actions]="barActions()">
+  @if (simulation()?.canEdit) {
+    <p-button
+      dcDetailsBarEnd
+      label="Editar"
+      icon="pi pi-pencil"
+      severity="secondary"
+      [routerLink]="['/page/simulations/edit', simulation()!.id]" />
+  }
+</dc-details-bar>
+
+<div class="sim-detail-page">
+  @if (missing()) {
+    <p class="m-0 rounded-xl border p-8 text-center opacity-75">Esta simulación no existe o no puedes abrirla.</p>
+  } @else if (error(); as message) {
+    <div class="sim-error-banner" role="alert">
+      <span>{{ message }}</span>
+      <p-button label="Reintentar" icon="pi pi-refresh" severity="danger" [text]="true" (onClick)="load()" />
+    </div>
+  } @else if (isLoading() && !simulation()) {
+    <div class="flex flex-col gap-5" aria-hidden="true">
+      <p-skeleton width="100%" height="18rem" borderRadius="1rem" />
+      <div class="grid grid-cols-12 gap-5">
+        <div class="col-span-12 flex flex-col gap-3 lg:col-span-7">
+          <p-skeleton width="40%" height="1.4rem" />
+          <p-skeleton width="100%" height="6rem" borderRadius="0.75rem" />
+          <p-skeleton width="100%" height="6rem" borderRadius="0.75rem" />
+        </div>
+        <div class="col-span-12 flex flex-col gap-3 lg:col-span-5">
+          <p-skeleton width="50%" height="1.4rem" />
+          <p-skeleton width="100%" height="12rem" borderRadius="0.75rem" />
+        </div>
+      </div>
+    </div>
+  } @else if (simulation(); as sim) {
+    <article class="flex flex-col gap-6">
+      <header class="sim-hero">
+        @if (sim.place?.coverUrl; as coverUrl) {
+          <img class="sim-hero__bg" [src]="coverUrl" alt="" width="1024" height="360" decoding="async" loading="eager" />
+        } @else {
+          <div class="sim-hero__fallback" aria-hidden="true"></div>
+        }
+        <div class="sim-hero__scrim" aria-hidden="true"></div>
+
+        <div class="sim-hero__content">
+          <div class="sim-hero__top-meta">
+            <span class="sim-hero__place">
+              <i class="pi pi-map-marker" aria-hidden="true"></i>
+              <span>{{ sim.place?.name || 'Sala libre' }}</span>
+            </span>
+            @if (sim.world?.phaseLabel; as phase) {
+              <span class="sim-hero__phase">
+                <i class="pi pi-sitemap" aria-hidden="true"></i>
+                <span>{{ phase }}</span>
+              </span>
+            }
+          </div>
+
+          <div class="sim-hero__main">
+            <div class="sim-hero__text">
+              <h1 class="sim-hero__title">{{ sim.name }}</h1>
+              @if (sim.description) {
+                <p class="sim-hero__desc">{{ sim.description }}</p>
+              }
+            </div>
+
+            @if (characters().length) {
+              <div class="sim-hero__cast" [class.is-crowded]="characters().length >= 4">
+                @for (seat of characters(); track seat.castId) {
+                  <div class="sim-hero__actor">
+                    @if (seat.imageUrl) {
+                      <img
+                        class="sim-hero__avatar"
+                        [src]="seat.imageUrl"
+                        [alt]="seat.name || seat.role"
+                        width="72"
+                        height="72"
+                        decoding="async"
+                        loading="eager" />
+                    } @else {
+                      <span class="sim-hero__avatar sim-hero__avatar--placeholder" aria-hidden="true">
+                        <i class="pi pi-user"></i>
+                      </span>
+                    }
+                    <span class="sim-hero__actor-name">{{ seat.name || seat.role }}</span>
+                  </div>
+                }
+              </div>
+            }
+          </div>
+        </div>
+      </header>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <p-tag
+          [value]="sim.maxTurns ? sim.maxTurns + ' turnos máx.' : 'Sin límite de turnos'"
+          icon="pi pi-clock"
+          severity="secondary" />
+        @if (languageLabel(); as lang) {
+          <p-tag [value]="lang" icon="pi pi-globe" severity="secondary" />
+        }
+        @if (sim.world) {
+          <p-tag value="Motor narrativo V3" icon="pi pi-sitemap" severity="info" />
+        }
+        @if (sim.updatedAt) {
+          <p-tag [value]="'Actualizada: ' + (sim.updatedAt | date: 'dd/MM/yyyy')" icon="pi pi-calendar" severity="secondary" />
+        }
+      </div>
+
+      <div class="grid grid-cols-12 gap-5">
+        <section class="col-span-12 flex flex-col gap-4 lg:col-span-7">
+          <h2 class="m-0 text-base font-semibold">Reparto de la sala</h2>
+
+          @if (personSeat(); as person) {
+            <div class="sim-role-card sim-role-card--human">
+              <span class="sim-role-card__avatar sim-role-card__avatar--human" aria-hidden="true">
+                <i class="pi pi-user"></i>
+              </span>
+              <div class="flex min-w-0 flex-1 flex-col gap-0.5">
+                <span class="text-xs font-semibold uppercase tracking-wide sim-accent-text">Tu papel</span>
+                <span class="text-base font-semibold">{{ person.role }}</span>
+              </div>
+            </div>
+          }
+
+          <div class="sim-cast-list">
+            @for (seat of characters(); track seat.castId) {
+              <div class="sim-role-card">
+                @if (seat.imageUrl) {
+                  <img
+                    class="sim-role-card__avatar"
+                    [src]="seat.imageUrl"
+                    [alt]="seat.name || seat.role"
+                    width="64"
+                    height="64"
+                    decoding="async" />
+                } @else {
+                  <span class="sim-role-card__avatar sim-role-card__avatar--placeholder" aria-hidden="true">
+                    <i class="pi pi-id-card"></i>
+                  </span>
+                }
+
+                <div class="flex min-w-0 flex-1 flex-col gap-0.5">
+                  <span class="truncate text-base font-semibold">{{ seat.name || seat.role }}</span>
+                  <span class="text-sm opacity-75">{{ seat.role }}</span>
+                </div>
+
+                @if (seat.agentCardId) {
+                  <p-button
+                    label="Personaje"
+                    icon="pi pi-arrow-up-right"
+                    size="small"
+                    severity="secondary"
+                    [text]="true"
+                    [routerLink]="['/page/agents/details', seat.agentCardId]" />
+                }
+              </div>
+            } @empty {
+              <p class="m-0 rounded-xl border p-4 text-sm opacity-75">
+                Esta simulación todavía no tiene personajes asignados.
+              </p>
+            }
+          </div>
+        </section>
+
+        <aside class="col-span-12 flex flex-col gap-5 lg:col-span-5">
+          <div class="sim-panel">
+            <h2 class="m-0 text-base font-semibold">Lo que evalúa el juez</h2>
+            @if (sim.criteria.length) {
+              <ol class="sim-criteria-list">
+                @for (criterion of sim.criteria; track criterion) {
+                  <li>{{ criterion }}</li>
+                }
+              </ol>
+            } @else {
+              <p class="m-0 text-sm opacity-75">Esta simulación usa evaluación abierta sin criterios fijos.</p>
+            }
+            <p class="m-0 text-xs opacity-70">
+              Los encargos secretos de cada personaje y la situación interna permanecen ocultos aquí para no arruinar la práctica.
+              @if (sim.canEdit) {
+                Puedes revisarlos en <a class="font-medium sim-accent-text" [routerLink]="['/page/simulations/edit', sim.id]">Editar</a>.
+              }
+            </p>
+          </div>
+
+          @if (sim.place; as place) {
+            <div class="sim-panel">
+              <div class="flex items-center justify-between gap-2">
+                <h2 class="m-0 text-base font-semibold">Escenario inicial</h2>
+                @if (sim.canEdit) {
+                  <p-button
+                    label="Ver SceneCard"
+                    icon="pi pi-arrow-up-right"
+                    size="small"
+                    severity="secondary"
+                    [text]="true"
+                    [routerLink]="['/page/scene-cards/details', place.id]" />
+                }
+              </div>
+              @if (place.coverUrl) {
+                <img
+                  class="sim-place-thumb"
+                  [src]="place.coverUrl"
+                  [alt]="place.name || 'Escenario'"
+                  width="480"
+                  height="200"
+                  decoding="async" />
+              }
+              <span class="text-sm font-medium">{{ place.name || place.id }}</span>
+            </div>
+          }
+        </aside>
+      </div>
+    </article>
+  }
+</div>

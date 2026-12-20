@@ -1,21 +1,32 @@
 import { bootstrapApplication } from '@angular/platform-browser';
 import { isDevMode, inject, provideAppInitializer } from '@angular/core';
-import { RouteReuseStrategy, provideRouter, withPreloading, PreloadAllModules } from '@angular/router';
+import { RouteReuseStrategy, provideRouter, withComponentInputBinding, withPreloading, PreloadAllModules } from '@angular/router';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { provideAnimationsAsync } from '@angular/platform-browser/animations/async';
 // Ionic
 import { IonicRouteStrategy, provideIonicAngular } from '@ionic/angular/standalone';
 // PrimeNG
-import { DialogService } from 'primeng/dynamicdialog';
-import { providePrimeNG } from 'primeng/config';
-import { MessageService } from 'primeng/api';
+import { DialogService } from '@openng/optimus-ui/dynamicdialog';
+import { provideOptimus } from '@openng/optimus-ui/config';
+import { MessageService } from '@openng/optimus-ui/api';
 // Third Party
 import { provideTranslateHttpLoader } from '@ngx-translate/http-loader';
 import { provideTranslateService } from '@ngx-translate/core';
 import { provideServiceWorker } from '@angular/service-worker';
 import { provideMarkdown } from 'ngx-markdown';
 // DC Libs
-import { AGENT_CARDS_STATE_SERVICE, DefaultAgentCardsService, IAgentCard, provideAgentCardService } from '@dataclouder/ngx-agent-cards';
+import {
+  AGENT_CARDS_STATE_SERVICE,
+  DC_CONVERSATION_INTERVENTION,
+  DefaultAgentCardsService,
+  IAgentCard,
+  provideAgentCardService,
+  ROLEPLAY_CHAT_CONFIG,
+  ROLEPLAY_SCORECARD_LABELS,
+  ROLEPLAY_SCORECARD_PRESENTER,
+  SIMULATION_EDITOR_LABELS,
+  SIMULATION_MINIMAP_LABELS,
+} from '@dataclouder/ngx-agent-cards';
 import { provideLessonsService, provideNotionService, DefaultLessonsService } from '@dataclouder/ngx-lessons';
 import { localJwtAuthInterceptor, provideLocalJwtAuth } from '@dataclouder/ngx-auth';
 import { provideDcAnalytics } from '@dataclouder/ngx-analytics';
@@ -33,6 +44,10 @@ import { AppComponent } from './app/app.component';
 import { NotionService } from './app/services/notion.service';
 import { AppUserService } from './app/services/app-user.service';
 import { paywall402Interceptor } from './app/services/paywall-402.interceptor';
+import { ROLEPLAY_SCORECARD_LABELS_ES } from './app/services/roleplay-scorecard.labels';
+import { SIMULATION_MINIMAP_LABELS_ES } from './app/services/simulation-minimap.labels';
+import { SIMULATION_EDITOR_LABELS_ES } from './app/services/simulation-editor.labels';
+import { SimulationVerdictPresenter } from './app/pages/simulations/simulation-verdict/simulation-verdict.presenter';
 
 interface TemplateAppConfig extends IAppConfig {
   auth?: {
@@ -105,7 +120,7 @@ Promise.all([
         provideLessonsService(DefaultLessonsService),
 
         provideAnimationsAsync(),
-        providePrimeNG({
+        provideOptimus({
           theme: {
             preset: MyPreset,
             options: {
@@ -113,7 +128,7 @@ Promise.all([
             },
           },
         }),
-        provideRouter(routes, withPreloading(PreloadAllModules)),
+        provideRouter(routes, withPreloading(PreloadAllModules), withComponentInputBinding()),
         provideDcTour({
           voiceStorageKey: 'template.tour.voice',
           voiceByDefault: false,
@@ -155,6 +170,12 @@ Promise.all([
         provideToastAlert(ToastAlertService),
         provideNotionService(NotionService),
         provideAgentCardService(DefaultAgentCardsService),
+        { provide: ROLEPLAY_CHAT_CONFIG, useValue: { enabled: true, judge: true, scorecardLanguage: () => 'español' } },
+        { provide: ROLEPLAY_SCORECARD_LABELS, useValue: ROLEPLAY_SCORECARD_LABELS_ES },
+        { provide: ROLEPLAY_SCORECARD_PRESENTER, useExisting: SimulationVerdictPresenter },
+        { provide: SIMULATION_MINIMAP_LABELS, useValue: SIMULATION_MINIMAP_LABELS_ES },
+        { provide: SIMULATION_EDITOR_LABELS, useValue: SIMULATION_EDITOR_LABELS_ES },
+        { provide: DC_CONVERSATION_INTERVENTION, useValue: { enabled: false } },
 
         provideServiceWorker('ngsw-worker.js', {
           enabled: !isDevMode(),

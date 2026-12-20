@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, Input, OnInit, input, inject, output, signal, WritableSignal } from '@angular/core';
-import { CardModule } from 'primeng/card';
-import { ButtonModule } from 'primeng/button';
+import { CardModule } from '@openng/optimus-ui/card';
+import { ButtonModule } from '@openng/optimus-ui/button';
 
 import {
   DCFilterBarComponent,
@@ -14,11 +14,11 @@ import {
 import { DeckCommanderService } from '../deck-commanders.service';
 import { IDeckCommander } from '../models/deck-commanders.model';
 import { RouterModule } from '@angular/router';
-import { SpeedDialModule } from 'primeng/speeddial';
-import { MenuItem } from 'primeng/api';
+import { SpeedDialModule } from '@openng/optimus-ui/speeddial';
+import { MenuItem } from '@openng/optimus-ui/api';
 import { DatePipe, SlicePipe } from '@angular/common';
-import { PaginatorModule } from 'primeng/paginator';
-import { TableModule } from 'primeng/table';
+import { PaginatorModule } from '@openng/optimus-ui/paginator';
+import { TableModule } from '@openng/optimus-ui/table';
 
 @Component({
   selector: 'app-DeckCommander-list',

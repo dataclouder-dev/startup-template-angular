@@ -1,81 +1,110 @@
-import { ChangeDetectorRef, Component, Input, OnInit, inject, effect, ViewChild, ElementRef, AfterViewInit, OnDestroy } from '@angular/core';
-
+import { ChangeDetectorRef, Component, ElementRef, Input, OnDestroy, OnInit, ViewChild, computed, effect, inject, signal } from '@angular/core';
+import { ActivatedRoute, NavigationEnd, Router } from '@angular/router';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
-  DCChatComponent,
-  AudioSpeed,
-  IAgentCard,
-  ChatMonitorService,
   AGENT_CARDS_STATE_SERVICE,
-  IConversationFlow,
+  AudioSpeed,
+  ChatMonitorService,
+  CONVERSATION_AI_TOKEN,
   ConversationEvents,
+  DCChatComponent,
+  DcSceneStageComponent,
+  IAgentCard,
+  IConversationFlow,
+  ISceneCard,
+  RoleplayApiService,
+  RoleplaySimulationPreview,
+  RoleplayWorld,
+  SceneBindingService,
+  SimulationStageSeat,
   VideoPlayerNativeService,
 } from '@dataclouder/ngx-agent-cards';
-import { ActivatedRoute } from '@angular/router';
-import { ChatUserSettings, EModelQuality } from '@dataclouder/ngx-core';
-import { CONVERSATION_AI_TOKEN } from '@dataclouder/ngx-agent-cards';
-import { TOAST_ALERTS_TOKEN } from '@dataclouder/ngx-core';
-import { UserService } from '@dataclouder/ngx-users';
-import { ConceptStatus, ILearningUserState, KnowledgeLearningSystemService } from '@dataclouder/ngx-knowledge';
 import { DcAnalyticsService } from '@dataclouder/ngx-analytics';
+import { ChatUserSettings, EModelQuality, TOAST_ALERTS_TOKEN } from '@dataclouder/ngx-core';
+import { ConceptStatus, ILearningUserState, KnowledgeLearningSystemService } from '@dataclouder/ngx-knowledge';
 
 @Component({
   selector: 'app-agent-card-chat',
   standalone: true,
-  imports: [DCChatComponent],
+  providers: [ChatMonitorService],
+  imports: [DCChatComponent, DcSceneStageComponent],
   templateUrl: './agent-card-chat.html',
   styleUrls: ['./agent-card-chat.scss'],
 })
 export class AgentCardChatComponent implements OnInit, OnDestroy {
-  private route = inject(ActivatedRoute);
-  private conversationCardsService = inject(CONVERSATION_AI_TOKEN);
-  private cdr = inject(ChangeDetectorRef);
-  private chatMonitorService = inject(ChatMonitorService);
-  private toastrService = inject(TOAST_ALERTS_TOKEN);
-  private userService = inject(UserService);
-  private knowledgeLearningSystemService = inject(KnowledgeLearningSystemService);
-  private agentCardsMasterStateService = inject(AGENT_CARDS_STATE_SERVICE);
-  private videoPlayerService = inject(VideoPlayerNativeService);
-  private analytics = inject(DcAnalyticsService);
+  private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
+  private readonly conversationCardsService = inject(CONVERSATION_AI_TOKEN);
+  private readonly cdr = inject(ChangeDetectorRef);
+  private readonly chatMonitorService = inject(ChatMonitorService);
+  private readonly toastrService = inject(TOAST_ALERTS_TOKEN);
+  private readonly knowledgeLearningSystemService = inject(KnowledgeLearningSystemService);
+  private readonly agentCardsMasterStateService = inject(AGENT_CARDS_STATE_SERVICE);
+  private readonly videoPlayerService = inject(VideoPlayerNativeService);
+  private readonly analytics = inject(DcAnalyticsService);
+  private readonly roleplayApi = inject(RoleplayApiService);
+  private readonly sceneBinding = inject(SceneBindingService);
 
   public isVideoAvailable = false;
+  public videoPlayer!: ElementRef<HTMLVideoElement>;
 
   @ViewChild('videoPlayer') set videoPlayerRef(ref: ElementRef<HTMLVideoElement>) {
     if (ref && this.isVideoAvailable) {
       this.videoPlayer = ref;
-      // this.videoPlayerService.initializePlayer(this.videoPlayer);
     }
-  }
-  public videoPlayer!: ElementRef<HTMLVideoElement>;
-
-  constructor() {
-    effect(() => {
-      const message = this.chatMonitorService.messageAudioWillPlay$();
-      if (message) {
-        console.log('AgentCardChatComponent: Audio will play for message:', message);
-      }
-    });
   }
 
   @Input() agentCard!: IAgentCard;
 
+  public initialConversationId: string | null = null;
+  private currentConversationId: string | null = null;
+  public simulationId: string | null = null;
+  public sceneParam: string | null = null;
+
+  public readonly sceneCard = signal<ISceneCard | null>(null);
+  public readonly roomMood = signal<string | null>(null);
+  public readonly sceneReady = signal(false);
+  public readonly sceneHasSound = computed(() => {
+    const library = this.sceneCard()?.library;
+    return !!(library?.music?.length || library?.ambiences?.length);
+  });
+  private readonly gestured = signal(false);
+  public readonly sceneMuted = signal(false);
+  protected readonly onRoute = signal(true);
+  public readonly sceneSounding = computed(() => this.onRoute() && this.gestured() && !this.sceneMuted());
+
+  private baseScene: ISceneCard | null = null;
+  private worldRequest = 0;
+  private sceneRequest = 0;
+  private cardRequest = 0;
+  private preview: { simulationId: string; loading: Promise<RoleplaySimulationPreview | null> } | null = null;
+
+  public readonly stageSeat = this.chatMonitorService.stageSeat;
+
+  public guestOnStage(seat: SimulationStageSeat | null): SimulationStageSeat | null {
+    if (!seat || !this.agentCard) return null;
+    const cardId = this.agentCard._id ?? this.agentCard.id;
+    return seat.agentCardId && seat.agentCardId === cardId ? null : seat;
+  }
+
   public DefaultConversationFlow: IConversationFlow = {
     goal: {
-      enabled: true,
-      task: `Evaluate the user's confidence when talking to a ai assistant. Give a score between -5 and 25. 
-Assign -5 points if the user is rambling, uncooperative, or not making progress. 
-give 5 points if user says short messages like hello, how are you? etc.
-give 10 to 25 when user speaks well, cooperates, moves the conversation forward, and participates actively. and is taking leadership in the conversation.`,
+      enabled: false,
+      task: `Evaluate the user's confidence when talking to an AI partner. Give a score between -5 and 25.
+Assign -5 points if the user is rambling, uncooperative, or not making progress.
+Give 5 points if the user says short messages like hello, how are you? etc.
+Give 10 to 25 when the user speaks well, cooperates, moves the conversation forward, and participates actively.`,
       model: { quality: EModelQuality.FAST },
     },
     triggerTasks: {
       [ConversationEvents.OnUserMessage]: {
-        enabled: true,
-        task: `You are a conversation with a user`,
+        enabled: false,
+        task: `You are in a conversation with a user`,
         model: { quality: EModelQuality.FAST },
       },
       [ConversationEvents.OnAssistantMessage]: {
-        enabled: true,
-        task: `You are a conversation with a user`,
+        enabled: false,
+        task: `You are in a conversation with a user`,
         model: { quality: EModelQuality.FAST },
       },
     },
@@ -86,26 +115,6 @@ give 10 to 25 when user speaks well, cooperates, moves the conversation forward,
       useAssetStatesOnly: false,
       detectableStates: [],
     },
-
-    performancePrompt: `
-You are an expert conversation analyst. Analyze the user's performance in the following conversation focusing on communication skills, coherence and engagement..
-
-Structure your report as follows:
-# Performance Summary
-- **Communication Score**: [0-100]/100
-- **Coherence Level**: [Low|Medium|High|Exceptional]
-
-## Key Assessments
-- **Coherence**: [Brief assessment of how logical the flow was + 1 example]
-- **Engagement**: [How active and cooperative was the user?]
-- **Clarity**: [Effectiveness of the communication]
-
-## Actionable Feedback
-- **Immediate Focus**: [Main area to improve conversational flow]
-- **Next Steps**: [Concrete practice recommendation]
-
-Keep the total response concise (under 200 words) and use markdown headers and bullets.
-`,
   };
 
   public chatUserSettings: ChatUserSettings = {
@@ -123,39 +132,146 @@ Keep the total response concise (under 200 words) and use markdown headers and b
     multilingualHearing: false,
   };
 
-  ngOnInit(): void {
-    this.route.paramMap.subscribe(async params => {
-      // TODO fix this, card can be passed as param (WIP), or fetched from the service
-      this.agentCard = JSON.parse(params.get('conversationCard')!);
-      if (!this.agentCard) {
-        const id = params.get('id') as string;
-        const card = await this.conversationCardsService.findOne(id);
-        console.log('loading agent card...');
-        this.agentCard = card;
-        this.cdr.detectChanges();
-      }
+  constructor() {
+    this.router.events.pipe(takeUntilDestroyed()).subscribe(event => {
+      if (event instanceof NavigationEnd) this.onRoute.set(this.isOnRoute());
+    });
 
-      if (this.agentCard) {
-        this.analytics.track('roleplay_start', { agentCardId: this.agentCard.id });
-        this.isVideoAvailable = !!this.agentCard.assets?.motion?.url && (this.agentCard.assets?.motions?.length || 0) > 0;
-        if (this.isVideoAvailable) {
-          this.videoPlayerService.setAgentCard(this.agentCard);
-          this.videoPlayerService.startConversation();
-        }
+    effect(() => {
+      this.chatMonitorService.messageAudioWillPlay$();
+    });
+  }
+
+  ngOnInit(): void {
+    this.initialConversationId = this.route.snapshot.queryParamMap.get('conversation');
+    this.currentConversationId = this.initialConversationId;
+    this.simulationId = this.route.snapshot.queryParamMap.get('simulation');
+    this.sceneParam = this.route.snapshot.queryParamMap.get('scene');
+
+    this.route.queryParamMap.subscribe(query => {
+      const simulationId = query.get('simulation');
+      const sceneParam = query.get('scene');
+      const conversationId = query.get('conversation');
+      if (simulationId === this.simulationId && sceneParam === this.sceneParam && conversationId === this.currentConversationId) {
+        return;
+      }
+      this.currentConversationId = conversationId;
+      this.simulationId = simulationId;
+      this.sceneParam = sceneParam;
+      this.initialConversationId = conversationId;
+      if (this.agentCard) void this.loadScene();
+      this.cdr.detectChanges();
+    });
+
+    this.route.paramMap.subscribe(async params => {
+      this.initialConversationId = this.route.snapshot.queryParamMap.get('conversation');
+      const rawCard = params.get('conversationCard');
+      this.agentCard = rawCard ? JSON.parse(rawCard) : null;
+      if (!this.agentCard) {
+        await this.loadCard(params.get('id') as string);
+      } else {
+        this.onCardReady();
       }
     });
   }
 
-  public async onGoalCompleted(event: any) {
-    console.log('Hurray ', event);
-    this.toastrService.success({ subtitle: 'Muy bien anotaré tu esfuerzo', title: 'La conversación esta completada, puedes cerrar el dialogo cuando gustes' });
+  private async loadCard(id: string): Promise<void> {
+    const request = ++this.cardRequest;
+    const card = await this.conversationCardsService.findOne(id);
+    if (request !== this.cardRequest) return;
+    this.agentCard = card;
+    this.cdr.detectChanges();
+    if (card) this.onCardReady();
+  }
 
-    const path = `agentCards`;
+  private onCardReady(): void {
+    this.analytics.track('roleplay_start', {
+      agentCardId: this.agentCard.id,
+      ...(this.simulationId ? { simulationId: this.simulationId } : {}),
+    });
+    this.isVideoAvailable =
+      !this.simulationId && !!this.agentCard.assets?.motion?.url && (this.agentCard.assets?.motions?.length || 0) > 0;
+    if (this.isVideoAvailable) {
+      this.videoPlayerService.setAgentCard(this.agentCard);
+      this.videoPlayerService.startConversation();
+    }
+    void this.loadScene();
+  }
+
+  private async loadScene(): Promise<void> {
+    const request = ++this.sceneRequest;
+    this.worldRequest++;
+    this.roomMood.set(null);
+    this.sceneReady.set(false);
+    const simulationSceneId = this.simulationId ? (await this.simulationPreview(this.simulationId))?.place?.id : null;
+    const scene = await this.sceneBinding.loadForConversation(this.agentCard, {
+      sessionSceneId: this.sceneParam,
+      simulationSceneId,
+    });
+    if (request !== this.sceneRequest) return;
+    this.baseScene = scene;
+    this.sceneCard.set(scene);
+    this.sceneReady.set(true);
+    this.cdr.detectChanges();
+  }
+
+  private simulationPreview(simulationId: string): Promise<RoleplaySimulationPreview | null> {
+    if (this.preview?.simulationId !== simulationId) {
+      this.preview = {
+        simulationId,
+        loading: this.roleplayApi.simulationPreview(simulationId).catch(() => null),
+      };
+      void this.preview.loading.then(preview => {
+        if (!preview && this.preview?.simulationId === simulationId) this.preview = null;
+      });
+    }
+    return this.preview.loading;
+  }
+
+  public async onWorld(world: RoleplayWorld | null): Promise<void> {
+    const request = ++this.worldRequest;
+    this.roomMood.set(world?.roomMood ?? null);
+    const id = world?.place?.id;
+    if (!id || id === (this.baseScene?._id ?? this.baseScene?.id)) {
+      this.sceneCard.set(this.baseScene);
+      return;
+    }
+    if (id === (this.sceneCard()?._id ?? this.sceneCard()?.id)) return;
+    const next = await this.sceneBinding.loadForConversation(this.agentCard, { simulationSceneId: id });
+    if (request === this.worldRequest) this.sceneCard.set(next ?? this.baseScene);
+  }
+
+  public onConversationIdChange(id: string | null): void {
+    this.currentConversationId = id;
+    if (this.route.snapshot.queryParamMap.get('conversation') === id) return;
+    void this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: { conversation: id },
+      queryParamsHandling: 'merge',
+      replaceUrl: true,
+    });
+  }
+
+  public onGesture(): void {
+    if (!this.gestured()) this.gestured.set(true);
+  }
+
+  private isOnRoute(): boolean {
+    for (let route: ActivatedRoute | null = this.router.routerState.root; route; route = route.firstChild) {
+      if (route === this.route) return true;
+    }
+    return false;
+  }
+
+  public async onGoalCompleted(_event: unknown): Promise<void> {
+    this.toastrService.success({
+      subtitle: 'Muy bien, anotaré tu esfuerzo',
+      title: 'La conversación está completada, puedes cerrar el diálogo cuando gustes',
+    });
 
     const progress: ILearningUserState = {
       id: this.agentCard.id || '',
-      path: path,
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      path: 'agentCards',
       status: ConceptStatus.Learned,
       learningType: 'learningExperience',
       learningExperience: {
@@ -171,24 +287,15 @@ Keep the total response concise (under 200 words) and use markdown headers and b
       },
     };
 
-    // TODO: estos 2 deberían ir juntos en la misma función. como en words service que hay metodo actualiza el estado y el backend.
     const response = await this.knowledgeLearningSystemService.saveProgress(progress);
     if (response) {
-      console.log(response);
       this.agentCardsMasterStateService.updateUserState(progress);
     }
   }
 
-  public onChatEvent(event: any) {
-    if (event.type == 'moodDetected') {
-    }
-    // console.log(event);
-    //
-  }
+  public onChatEvent(_event: unknown): void {}
 
   ngOnDestroy(): void {
     this.videoPlayerService.cleanUp();
   }
-
-  // Add your component logic here
 }

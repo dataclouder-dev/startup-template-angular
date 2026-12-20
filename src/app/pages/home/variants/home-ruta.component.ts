@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
-import { ButtonModule } from 'primeng/button';
-import { ProgressBarModule } from 'primeng/progressbar';
-import { TagModule } from 'primeng/tag';
+import { ButtonModule } from '@openng/optimus-ui/button';
+import { ProgressBarModule } from '@openng/optimus-ui/progressbar';
+import { TagModule } from '@openng/optimus-ui/tag';
 import type { IAgentCard } from '@dataclouder/ngx-agent-cards';
 import type { ILesson } from '@dataclouder/ngx-lessons';
 import type { HomeFeedData } from '../home-variant.model';

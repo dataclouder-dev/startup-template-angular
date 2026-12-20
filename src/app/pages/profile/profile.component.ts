@@ -11,9 +11,9 @@ import {
 } from '@dataclouder/ngx-users';
 import { AudioSpeed, TOAST_ALERTS_TOKEN } from '@dataclouder/ngx-core';
 import { AppUserService } from 'src/app/services/app-user.service';
-import { ButtonModule } from 'primeng/button';
-import { CardModule } from 'primeng/card';
-import { TagModule } from 'primeng/tag';
+import { ButtonModule } from '@openng/optimus-ui/button';
+import { CardModule } from '@openng/optimus-ui/card';
+import { TagModule } from '@openng/optimus-ui/tag';
 import { DCConversationUserChatSettingsComponent } from '@dataclouder/ngx-agent-cards';
 import { TranslateModule } from '@ngx-translate/core';
 

@@ -5,10 +5,10 @@ import { DcAnalyticsService } from '@dataclouder/ngx-analytics';
 import { LocalJwtAuthService, PlanType, TokenStatus } from '@dataclouder/ngx-auth';
 import { TOAST_ALERTS_TOKEN } from '@dataclouder/ngx-core';
 import { AppPricing, NGXStripeService, PricingStorefrontComponent, PromoCodeInputComponent } from '@dataclouder/ngx-payment';
-import { ButtonModule } from 'primeng/button';
-import { CardModule } from 'primeng/card';
-import { MessageModule } from 'primeng/message';
-import { TagModule } from 'primeng/tag';
+import { ButtonModule } from '@openng/optimus-ui/button';
+import { CardModule } from '@openng/optimus-ui/card';
+import { MessageModule } from '@openng/optimus-ui/message';
+import { TagModule } from '@openng/optimus-ui/tag';
 import { BRAND_CONFIG } from 'src/app/core/brand-config';
 import { AppUserService } from 'src/app/services/app-user.service';
 

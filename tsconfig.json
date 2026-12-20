@@ -14,6 +14,7 @@
       "@dataclouder/ngx-cloud-storage": ["libs/ngx-dataclouder/ngx-cloud-storage/src/public-api.ts"],
       "@dataclouder/ngx-core": ["libs/ngx-dataclouder/ngx-core/src/public-api.ts"],
       "@dataclouder/ngx-deck": ["libs/ngx-dataclouder/ngx-deck/src/public-api.ts"],
+      "@dataclouder/ngx-human-cards": ["libs/ngx-dataclouder/ngx-human-cards/src/public-api.ts"],
       "@dataclouder/ngx-knowledge": ["libs/ngx-dataclouder/ngx-knowledge/src/public-api.ts"],
       "@dataclouder/ngx-lessons": ["libs/ngx-dataclouder/ngx-lessons/src/public-api.ts"],
       "@dataclouder/ngx-mic": ["libs/ngx-dataclouder/ngx-mic/src/public-api.ts"],

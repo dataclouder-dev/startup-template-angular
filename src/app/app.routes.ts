@@ -179,6 +179,14 @@ export const routes: Routes = [
         loadComponent: () => import('./pages/ai-playground/ai-playground.component').then(m => m.AiPlaygroundComponent),
       },
       {
+        path: 'simulations',
+        loadChildren: () => import('./pages/simulations/simulations.routes').then(m => m.SIMULATIONS_ROUTES),
+      },
+      {
+        path: 'scene-cards',
+        loadChildren: () => import('@dataclouder/ngx-agent-cards').then(m => m.SceneCardsComponent.routes),
+      },
+      {
         path: 'agents',
         loadComponent: () => import('./pages/agent-cards/agent-card-router').then(m => m.AgentCardRouter),
         children: [

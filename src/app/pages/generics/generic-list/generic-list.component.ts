@@ -1,17 +1,17 @@
 import { ChangeDetectionStrategy, Component, inject, OnInit } from '@angular/core';
-import { CardModule } from 'primeng/card';
-import { ButtonModule } from 'primeng/button';
+import { CardModule } from '@openng/optimus-ui/card';
+import { ButtonModule } from '@openng/optimus-ui/button';
 
 import { DCFilterBarComponent, QuickTableComponent, EntityBaseListV2Component } from '@dataclouder/ngx-core';
 import { GenericService } from '../generics.service';
 import { IGeneric } from '../models/generics.model';
 import { RouterModule } from '@angular/router';
-import { SpeedDialModule } from 'primeng/speeddial';
-import { MenuItem } from 'primeng/api';
+import { SpeedDialModule } from '@openng/optimus-ui/speeddial';
+import { MenuItem } from '@openng/optimus-ui/api';
 import { DatePipe, SlicePipe } from '@angular/common';
-import { PaginatorModule } from 'primeng/paginator';
-import { TableModule } from 'primeng/table';
-import { SkeletonModule } from 'primeng/skeleton';
+import { PaginatorModule } from '@openng/optimus-ui/paginator';
+import { TableModule } from '@openng/optimus-ui/table';
+import { SkeletonModule } from '@openng/optimus-ui/skeleton';
 import { UserService } from '@dataclouder/ngx-users';
 
 @Component({

@@ -13,7 +13,7 @@ import {
 } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
 import { sparkles } from 'ionicons/icons';
-import { AccordionModule } from 'primeng/accordion';
+import { AccordionModule } from '@openng/optimus-ui/accordion';
 import { APP_CONFIG } from '@dataclouder/ngx-core';
 import { DcAnalyticsService } from '@dataclouder/ngx-analytics';
 import { AppPricing, PricingStorefrontComponent } from '@dataclouder/ngx-payment';

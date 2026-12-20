@@ -1,0 +1,230 @@
+<div class="sim-list-page">
+  <dc-filter-bar
+    class="flex-none"
+    [persistenceKey]="persistenceKey"
+    searchPlaceholder="Buscar simulaciones, lugar o personaje…"
+    createLabel="Nueva simulación"
+    centerOnMobile="wrap"
+    [canCreate]="userService.isAdmin()"
+    [options]="filterBarOptions"
+    (onNew)="create()"
+    (onFilterAction)="onFilterAction($event)">
+    <div dcFilterBarCenter class="dc-fb-group" role="group" aria-label="Filtrar simulaciones">
+      <button
+        type="button"
+        class="dc-fb-control"
+        [attr.aria-pressed]="quickFilter() === 'all'"
+        (click)="setQuickFilter('all')">
+        Todas
+      </button>
+      @if (narrativeCount() > 0) {
+        <button
+          type="button"
+          class="dc-fb-control"
+          [attr.aria-pressed]="quickFilter() === 'narrative'"
+          (click)="setQuickFilter('narrative')">
+          <i class="pi pi-sitemap" aria-hidden="true"></i>Narrativas
+        </button>
+      }
+    </div>
+  </dc-filter-bar>
+
+  <div class="sim-list-scroll">
+    @if (error(); as message) {
+      <div class="sim-error-banner" role="alert">
+        <span>{{ message }}</span>
+        <p-button label="Reintentar" icon="pi pi-refresh" severity="danger" [text]="true" (onClick)="load()" />
+      </div>
+    }
+
+    <div class="sim-grid">
+      @if (!isLoading()) {
+        @for (simulation of pagedSimulations(); track simulation.id) {
+          @let chars = characters(simulation);
+          @let link = cardLink(simulation);
+          <article class="sim-card">
+            <div class="sim-card__actions" (click)="$event.stopPropagation()">
+              <dc-entity-actions [model]="actionsOf(simulation)" [label]="'Acciones para ' + simulation.name" />
+            </div>
+
+            <div class="sim-cover">
+              @if (simulation.place?.coverUrl; as coverUrl) {
+                <img
+                  class="sim-cover__bg"
+                  [src]="coverUrl"
+                  alt=""
+                  width="400"
+                  height="200"
+                  decoding="async"
+                  [attr.loading]="$index < 8 ? 'eager' : 'lazy'" />
+              } @else {
+                <div class="sim-cover__fallback" aria-hidden="true"></div>
+              }
+              <div class="sim-cover__scrim" aria-hidden="true"></div>
+
+              <div class="sim-cover__top">
+                <span class="sim-place-pill" [pTooltip]="simulation.place?.name || 'Sin escenario asignado'" tooltipPosition="top">
+                  <i class="pi pi-map-marker" aria-hidden="true"></i>
+                  <span class="sim-place-pill__label">{{ simulation.place?.name || 'Sala libre' }}</span>
+                </span>
+              </div>
+
+              <div class="sim-cover__cast" [class.is-crowded]="chars.length >= 4">
+                @for (seat of chars; track seat.castId) {
+                  <div class="sim-actor" [pTooltip]="(seat.name || seat.role) + ' · ' + seat.role" tooltipPosition="top">
+                    @if (seat.imageUrl) {
+                      <img
+                        class="sim-actor__avatar"
+                        [src]="seat.imageUrl"
+                        [alt]="seat.name || seat.role"
+                        width="56"
+                        height="56"
+                        decoding="async"
+                        [attr.loading]="$index < 8 ? 'eager' : 'lazy'" />
+                    } @else {
+                      <span class="sim-actor__avatar sim-actor__avatar--placeholder" aria-hidden="true">
+                        <i class="pi pi-user"></i>
+                      </span>
+                    }
+                    <span class="sim-actor__name">{{ seat.name || seat.role }}</span>
+                  </div>
+                }
+              </div>
+            </div>
+
+            <div class="sim-body">
+              <div class="sim-header">
+                <h2 class="sim-title">
+                  <a
+                    class="sim-card__link"
+                    [routerLink]="link.commands"
+                    [queryParams]="link.queryParams ?? null"
+                    [pTooltip]="hostCardId(simulation) ? 'Practicar: ' + simulation.name : 'Ver detalles: ' + simulation.name"
+                    tooltipPosition="top">
+                    {{ simulation.name }}
+                  </a>
+                </h2>
+                @if (personSeat(simulation); as person) {
+                  <span class="sim-player-role" [pTooltip]="'Tu papel: ' + person.role" tooltipPosition="top">
+                    <i class="pi pi-user" aria-hidden="true"></i>
+                    <span>Tú: {{ person.role }}</span>
+                  </span>
+                }
+              </div>
+
+              <p class="sim-description">
+                {{ simulation.description || 'Sin descripción disponible.' }}
+              </p>
+
+              <div class="sim-meta-row">
+                <span class="sim-chip">
+                  <i class="pi pi-clock" aria-hidden="true"></i>
+                  @if (simulation.maxTurns) {
+                    {{ simulation.maxTurns }} turnos
+                  } @else {
+                    Libre
+                  }
+                </span>
+                @if (simulation.criteria.length) {
+                  <span class="sim-chip">
+                    <i class="pi pi-check-square" aria-hidden="true"></i>
+                    {{ simulation.criteria.length }} criterios
+                  </span>
+                }
+                @if (simulation.world) {
+                  <span class="sim-chip sim-chip--accent">
+                    <i class="pi pi-sitemap" aria-hidden="true"></i>
+                    Narrativa
+                  </span>
+                }
+              </div>
+            </div>
+
+            <footer class="sim-footer">
+              <span class="sim-date">
+                @if (simulation.updatedAt) {
+                  Act: {{ simulation.updatedAt | date: 'dd/MM/yyyy' }}
+                } @else if (languageLabel(simulation); as lang) {
+                  {{ lang }}
+                }
+              </span>
+              <span class="sim-cta" aria-hidden="true">
+                @if (hostCardId(simulation)) {
+                  <i class="pi pi-play"></i> Practicar
+                } @else {
+                  <i class="pi pi-eye"></i> Detalles
+                }
+              </span>
+            </footer>
+          </article>
+        }
+
+        @if (filteredSimulations().length === 0 && !error()) {
+          <div class="col-span-full">
+            <p-card>
+              <div class="p-6 text-center">
+                <i class="pi pi-users mb-2 text-4xl opacity-60" aria-hidden="true"></i>
+                @if (searchTerm() || quickFilter() !== 'all') {
+                  <p class="m-0 font-medium opacity-75">No se encontraron simulaciones con los filtros seleccionados.</p>
+                } @else {
+                  <p class="m-0 font-medium opacity-75">Todavía no hay simulaciones disponibles.</p>
+                }
+              </div>
+            </p-card>
+          </div>
+        }
+      } @else {
+        @for (item of skeletonItems; track item) {
+          <div class="sim-card" aria-hidden="true">
+            <div class="sim-cover">
+              <div class="sim-cover__fallback"></div>
+              <div class="sim-cover__scrim"></div>
+              <div class="sim-cover__top">
+                <p-skeleton width="8.5rem" height="1.5rem" borderRadius="9999px" />
+              </div>
+              <div class="sim-cover__cast">
+                @for (actor of [1, 2, 3]; track actor) {
+                  <div class="sim-actor">
+                    <p-skeleton shape="circle" size="3.35rem" />
+                    <p-skeleton width="3.5rem" height="0.7rem" borderRadius="9999px" />
+                  </div>
+                }
+              </div>
+            </div>
+
+            <div class="sim-body">
+              <div class="sim-header">
+                <p-skeleton width="78%" height="1.25rem" />
+                <p-skeleton width="52%" height="0.85rem" />
+              </div>
+              <div class="sim-description sim-description--skeleton">
+                <p-skeleton width="100%" height="0.8rem" />
+                <p-skeleton width="82%" height="0.8rem" />
+              </div>
+              <div class="sim-meta-row">
+                <p-skeleton width="5.2rem" height="1.45rem" borderRadius="9999px" />
+                <p-skeleton width="5.6rem" height="1.45rem" borderRadius="9999px" />
+              </div>
+            </div>
+
+            <footer class="sim-footer">
+              <p-skeleton width="5.5rem" height="0.8rem" />
+              <p-skeleton width="5.5rem" height="1.7rem" borderRadius="9999px" />
+            </footer>
+          </div>
+        }
+      }
+    </div>
+  </div>
+
+  <div class="sim-paginator-bar">
+    <p-paginator
+      currentPageReportTemplate="{{ totalRecords() }} simulaciones"
+      [showCurrentPageReport]="true"
+      (onPageChange)="onPageChange($event)"
+      [first]="first()"
+      [rows]="rows()"
+      [totalRecords]="totalRecords()"
+      [rowsPerPageOptions]="rowsPerPageOptions" />
+  </div>
+</div>

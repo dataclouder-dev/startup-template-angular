@@ -1,0 +1,231 @@
+/* Full-screen case-file overlay frame for simulation verdicts. */
+
+.cf {
+  --tone: var(--p-primary-color);
+  --cf-line: color-mix(in srgb, var(--p-text-color) 7%, transparent);
+  --cf-success: var(--color-success, #16a34a);
+  --cf-warning: var(--color-warning, #d97706);
+  --cf-danger: var(--color-danger, #dc2626);
+  --cf-info: var(--color-info, #2563eb);
+  --cf-shadow: var(--shadow-card, 0 12px 32px rgba(0, 0, 0, 0.22));
+  --cf-display-font: var(--font-display, inherit);
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  background: transparent;
+  color: var(--p-text-color);
+}
+
+.cf[data-tone='success'] {
+  --tone: var(--cf-success);
+}
+.cf[data-tone='warn'] {
+  --tone: var(--cf-warning);
+}
+.cf[data-tone='danger'] {
+  --tone: var(--cf-danger);
+}
+
+.cf::backdrop {
+  background: transparent;
+}
+
+.cf-veil {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 50% 0%, color-mix(in srgb, var(--tone) 18%, transparent), transparent 60%),
+    color-mix(in srgb, var(--p-content-background) 74%, transparent);
+  -webkit-backdrop-filter: blur(10px) saturate(0.75);
+  backdrop-filter: blur(10px) saturate(0.75);
+  animation: cf-fade 180ms ease-out both;
+}
+
+.cf-scroller {
+  position: absolute;
+  inset: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  outline: none;
+  padding: 0 clamp(0.75rem, 4vw, 3rem) 2.5rem;
+}
+
+.cf-bar {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: 0.85rem 0 0.75rem;
+}
+
+.cf-bar__spacer {
+  flex: 1;
+}
+
+.cf-chip,
+.cf-index {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-width: 0;
+  padding: 0.3rem 0.7rem;
+  border-radius: 999px;
+  background: var(--p-content-background);
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.cf-chip {
+  color: var(--tone);
+  border: 1px solid color-mix(in srgb, var(--tone) 45%, var(--p-content-border-color));
+}
+
+.cf-index {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--p-text-muted-color);
+  font-variant-numeric: tabular-nums;
+}
+
+.cf-close {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  height: 2.2rem;
+  padding: 0 0.8rem;
+  border-radius: 999px;
+  border: 1px solid var(--p-content-border-color);
+  background: var(--p-content-background);
+  color: var(--p-text-color);
+  cursor: pointer;
+}
+
+.cf-close:hover {
+  border-color: var(--tone);
+}
+
+.cf-close:focus-visible {
+  outline: 2px solid var(--p-primary-color);
+  outline-offset: 2px;
+}
+
+.cf-sheet {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: clamp(1.1rem, 3vw, 2rem);
+  border-radius: 1rem;
+  border: 1px solid color-mix(in srgb, var(--tone) 45%, var(--p-content-border-color));
+  background:
+    radial-gradient(circle at 85% 0%, color-mix(in srgb, var(--tone) 14%, transparent), transparent 55%),
+    linear-gradient(var(--cf-line) 1px, transparent 1px) 0 0 / 24px 24px,
+    linear-gradient(90deg, var(--cf-line) 1px, transparent 1px) 0 0 / 24px 24px,
+    var(--p-content-background);
+  box-shadow: var(--cf-shadow);
+  animation: cf-rise 240ms ease-out both;
+}
+
+.cf-kicker,
+.cf-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0;
+  font-size: 0.72rem;
+  font-weight: 900;
+  letter-spacing: 0.14em;
+  color: var(--tone);
+}
+
+.cf-label {
+  color: var(--p-text-muted-color);
+}
+
+.cf-title {
+  margin: 0;
+  font-family: var(--cf-display-font);
+  font-size: clamp(1.5rem, 3.2vw, 2.25rem);
+  line-height: 1.15;
+}
+
+.cf-motto {
+  margin: 0;
+  max-width: 52rem;
+  font-family: var(--cf-display-font);
+  font-size: clamp(1rem, 1.6vw, 1.2rem);
+  line-height: 1.4;
+  padding-left: 0.85rem;
+  border-left: 3px solid var(--tone);
+}
+
+.cf-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.75rem;
+}
+
+.cf-hint {
+  max-width: 72rem;
+  margin: 1.25rem auto 0;
+  text-align: center;
+  font-size: 0.75rem;
+  color: var(--p-text-muted-color);
+}
+
+.cf kbd {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.4rem;
+  padding: 0.05rem 0.35rem;
+  border-radius: 0.35rem;
+  border: 1px solid var(--p-content-border-color);
+  font: inherit;
+  font-size: 0.68rem;
+  font-weight: 800;
+  color: var(--p-text-muted-color);
+}
+
+.cf-close kbd {
+  border: 0;
+  padding: 0;
+}
+
+@keyframes cf-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes cf-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cf-veil,
+  .cf-sheet {
+    animation: none;
+  }
+}

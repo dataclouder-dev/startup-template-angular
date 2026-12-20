@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { ToastAlertsAbstractService, ToastData } from '@dataclouder/ngx-core';
 import { ToastController } from '@ionic/angular';
-import { MessageService } from 'primeng/api';
+import { MessageService } from '@openng/optimus-ui/api';
 
 @Injectable({
   providedIn: 'root',

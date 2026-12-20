@@ -11,7 +11,7 @@ import {
 } from '@dataclouder/ngx-core';
 import { PromoBannerComponent, PromoCodeService } from '@dataclouder/ngx-payment';
 import { StateStep } from '@dataclouder/ngx-users';
-import { InputTextModule } from 'primeng/inputtext';
+import { InputTextModule } from '@openng/optimus-ui/inputtext';
 import { BRAND_CONFIG } from '../core/brand-config';
 import { AppUserService } from '../services/app-user.service';
 import { markOnboardingCompletedLocal } from '../services/local-jwt-user.guard';

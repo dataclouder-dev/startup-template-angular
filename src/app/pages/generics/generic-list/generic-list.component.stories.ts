@@ -1,13 +1,13 @@
 import { Meta, StoryObj, moduleMetadata } from '@storybook/angular';
 import { GenericListComponent } from './generic-list.component';
-import { CardModule } from 'primeng/card';
-import { ButtonModule } from 'primeng/button';
+import { CardModule } from '@openng/optimus-ui/card';
+import { ButtonModule } from '@openng/optimus-ui/button';
 import { DCFilterBarComponent, QuickTableComponent } from '@dataclouder/ngx-core';
-import { SpeedDialModule } from 'primeng/speeddial';
+import { SpeedDialModule } from '@openng/optimus-ui/speeddial';
 import { DatePipe, SlicePipe } from '@angular/common';
-import { PaginatorModule } from 'primeng/paginator';
+import { PaginatorModule } from '@openng/optimus-ui/paginator';
 import { ActivatedRoute, RouterModule } from '@angular/router';
-import { TableModule } from 'primeng/table';
+import { TableModule } from '@openng/optimus-ui/table';
 import { GenericService } from '../generics.service';
 import { UserService } from '@dataclouder/ngx-users';
 import { of } from 'rxjs';

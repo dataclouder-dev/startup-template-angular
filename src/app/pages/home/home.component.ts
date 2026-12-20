@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
-import { ButtonModule } from 'primeng/button';
+import { ButtonModule } from '@openng/optimus-ui/button';
 import { IAgentCard } from '@dataclouder/ngx-agent-cards';
 import { KnowledgeLearningSystemService } from '@dataclouder/ngx-knowledge';
 import { ILesson, LESSONS_TOKEN } from '@dataclouder/ngx-lessons';

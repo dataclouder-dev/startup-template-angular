@@ -1,37 +1,83 @@
-@if(agentCard){
-<div class="media-layout">
-  <!-- Background Image layer (Desktop: always, Mobile: only if no video) -->
-  <div class="image-background-layer">
-    <div class="blur-overlay"></div>
-    <div class="image-wrapper">
-      <img
-        class="centered-image mobile-image"
-        [src]="(agentCard.assets?.image?.url) || 'defaults/images/default_conversation_card.webp'"
-        alt="Background image" />
-      <img
-        class="centered-image desktop-banner"
-        [src]="(agentCard.assets?.banner?.url) || 'defaults/images/default_conversation_card.webp'"
-        alt="Background banner" />
+@if (agentCard) {
+  @let stage = stageSeat();
+  @let guest = guestOnStage(stage);
+  @let scene = sceneCard();
+  <div class="chat-stage-root" (pointerdown)="onGesture()" (keydown)="onGesture()">
+    <div class="media-layout">
+      @if (scene) {
+        <dc-scene-stage class="scene-backdrop" [scene]="scene" [roomMood]="roomMood()" [active]="sceneSounding()" />
+      } @else {
+        <div class="image-background-layer">
+          <div class="blur-overlay"></div>
+          <div class="image-wrapper" [class.is-guest]="!!guest">
+            @if (guest) {
+              @for (url of [guest.imageUrl || 'defaults/images/default_conversation_card.webp']; track url) {
+                <img class="centered-image stage-fade" [src]="url" alt="" />
+              }
+            } @else {
+              <img
+                class="centered-image mobile-image"
+                [src]="agentCard.assets?.image?.url || 'defaults/images/default_conversation_card.webp'"
+                alt="Background image" />
+              <img
+                class="centered-image desktop-banner"
+                [src]="agentCard.assets?.banner?.url || agentCard.assets?.image?.url || 'defaults/images/default_conversation_card.webp'"
+                alt="Background banner" />
+            }
+          </div>
+        </div>
+      }
+
+      @if (!scene && isVideoAvailable) {
+        <div class="video-container">
+          <video #videoPlayer></video>
+        </div>
+      }
+    </div>
+
+    <div class="content">
+      @if (guest || (scene && sceneHasSound())) {
+        <div class="stage-overlay" [class.is-speaking]="!!stage?.speaking">
+          @if (guest) {
+            @for (seat of [guest]; track seat.castId) {
+              <figure class="stage-seat stage-fade">
+                <img [src]="seat.imageUrl || 'defaults/images/default_conversation_card.webp'" [alt]="seat.name || ''" />
+                @if (seat.name) {
+                  <figcaption>{{ seat.name }}</figcaption>
+                }
+              </figure>
+            }
+          }
+          @if (scene && sceneHasSound()) {
+            <button
+              type="button"
+              class="scene-sound"
+              [attr.aria-pressed]="sceneMuted()"
+              [attr.aria-label]="sceneMuted() ? 'Activar el sonido del lugar' : 'Silenciar el sonido del lugar'"
+              (click)="sceneMuted.set(!sceneMuted())">
+              <i class="pi" [class.pi-volume-up]="!sceneMuted()" [class.pi-volume-off]="sceneMuted()" aria-hidden="true"></i>
+            </button>
+          }
+        </div>
+      }
+
+      <div class="chat-container">
+        @if (sceneReady()) {
+          @for (chatKey of [(simulationId ?? '') + '|' + (sceneParam ?? '') + '|' + (initialConversationId ?? '')]; track chatKey) {
+            <dc-chat
+              (worldChange)="onWorld($event)"
+              (goalCompleted)="onGoalCompleted($event)"
+              (conversationIdChange)="onConversationIdChange($event)"
+              (chatEvent)="onChatEvent($event)"
+              style="height: 100%"
+              [agentCard]="agentCard"
+              [sceneCard]="scene"
+              [conversationId]="initialConversationId"
+              [simulationId]="simulationId"
+              [conversationFlow]="agentCard.conversationFlow || DefaultConversationFlow" />
+          }
+        }
+      </div>
     </div>
   </div>
-
-  <!-- Video layer (Desktop: centered, Mobile: background) -->
-  @if(isVideoAvailable){
-  <div class="video-container">
-    <video #videoPlayer></video>
-  </div>
-  }
-</div>
-
-<!-- Chat Content -->
-<div class="content">
-  <div class="chat-container">
-    <dc-chat
-      (goalCompleted)="onGoalCompleted($event)"
-      (chatEvent)="onChatEvent($event)"
-      style="height: 100%"
-      [agentCard]="agentCard"
-      [conversationFlow]="DefaultConversationFlow" />
-  </div>
-</div>
 }

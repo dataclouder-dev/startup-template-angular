@@ -3,11 +3,10 @@
 @use 'swiper/css/bundle';
 
 @use 'tailwindcss';
-
-
+@plugin "@openng/optimus-ui-tailwindcss";
 
 // 1) Importing css libraries
-@import "primeicons/primeicons.css";
+@import "@openng/icons/openng-icons.css";
 
 /* Core CSS required for Ionic components to work properly */
 @import "@ionic/angular/css/core.css";

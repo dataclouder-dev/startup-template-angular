@@ -45,9 +45,14 @@ import {
   flaskSharp,
   gitNetworkOutline,
   gitNetworkSharp,
+  gameController,
+  gameControllerOutline,
+  gameControllerSharp,
   home,
   homeOutline,
   homeSharp,
+  imagesOutline,
+  imagesSharp,
   menu,
   menuOutline,
   peopleOutline,
@@ -61,8 +66,8 @@ import {
   sparklesOutline,
   sparklesSharp,
 } from 'ionicons/icons';
-import { ToggleButtonModule } from 'primeng/togglebutton';
-import { ToggleSwitchModule } from 'primeng/toggleswitch';
+import { ToggleButtonModule } from '@openng/optimus-ui/togglebutton';
+import { ToggleSwitchModule } from '@openng/optimus-ui/toggleswitch';
 import { DcAnalyticsService } from '@dataclouder/ngx-analytics';
 import { LocalJwtAuthService, PlanIconPipe } from '@dataclouder/ngx-auth';
 import { APP_CONFIG } from '@dataclouder/ngx-core';
@@ -132,6 +137,7 @@ export class IonicLayoutComponent implements OnInit {
   public readonly appPages = [
     { title: 'Inicio', url: '/page/home', icon: 'home' },
     { title: 'Lecciones', url: '/page/lessons', icon: 'book' },
+    { title: 'Simulaciones', url: '/page/simulations', icon: 'game-controller' },
     { title: 'Práctica IA', url: '/page/agents', icon: 'chatbubble-ellipses' },
     { title: 'Conocimiento', url: '/page/knowledge', icon: 'git-network' },
     { title: 'Suscripción', url: '/page/billing', icon: 'card' },
@@ -141,6 +147,7 @@ export class IonicLayoutComponent implements OnInit {
   public readonly adminPages = [
     { title: 'Planes y Precios', url: '/page/admin/pricing', icon: 'pricetag' },
     { title: 'Embudo y Campañas', url: '/page/admin/analytics', icon: 'sparkles' },
+    { title: 'Escenarios', url: '/page/scene-cards', icon: 'images' },
     { title: 'Usuarios', url: '/page/admin/users', icon: 'people' },
     { title: 'Reglas de Agentes', url: '/page/admin/agent-rules', icon: 'receipt' },
     { title: 'Generics', url: '/page/generics', icon: 'code-working' },
@@ -177,6 +184,11 @@ export class IonicLayoutComponent implements OnInit {
       flaskSharp,
       gitNetworkOutline,
       gitNetworkSharp,
+      gameController,
+      gameControllerOutline,
+      gameControllerSharp,
+      imagesOutline,
+      imagesSharp,
       sparklesOutline,
       sparklesSharp,
       colorPaletteOutline,

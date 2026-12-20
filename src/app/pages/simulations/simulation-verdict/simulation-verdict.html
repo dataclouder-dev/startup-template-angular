@@ -1,0 +1,118 @@
+@let card = scorecard();
+<dialog #verdictDialog class="cf" [attr.data-tone]="tone()" [attr.aria-label]="labels.title" (close)="closed.emit()">
+  <span class="cf-veil" aria-hidden="true"></span>
+
+  <div class="cf-scroller" tabindex="-1" (click)="onScrollerClick($event)">
+    <header class="cf-bar">
+      <span class="cf-chip"><i class="pi pi-verified" aria-hidden="true"></i> Veredicto</span>
+      @if (context().room?.name; as name) {
+        <span class="cf-index">{{ name }}</span>
+      }
+      <span class="cf-bar__spacer"></span>
+      <button type="button" class="cf-close" aria-label="Cerrar (Esc)" (click)="close()">
+        <kbd>Esc</kbd>
+        <i class="pi pi-times" aria-hidden="true"></i>
+      </button>
+    </header>
+
+    <article class="cf-sheet">
+      <div class="sv-hero">
+        <div class="sv-ring" role="img" [attr.aria-label]="labels.met(met(), total())">
+          <svg viewBox="0 0 120 120" aria-hidden="true">
+            <circle class="sv-ring__track" cx="60" cy="60" [attr.r]="ringRadius" />
+            <circle class="sv-ring__fill" cx="60" cy="60" [attr.r]="ringRadius" [attr.stroke-dasharray]="ringLength" [attr.stroke-dashoffset]="ringOffset()" />
+          </svg>
+          <span class="sv-ring__score"><strong>{{ met() }}</strong><span>/ {{ total() }}</span></span>
+        </div>
+
+        <div class="sv-hero__copy">
+          <span class="cf-kicker"><i class="pi pi-flag" aria-hidden="true"></i> {{ labels.title | uppercase }}</span>
+          <h2 class="cf-title">{{ labels.met(met(), total()) }}</h2>
+          @if (card.summary) {
+            <p class="cf-motto sv-summary" [attr.aria-label]="card.summary">
+              <span aria-hidden="true">{{ typedSummary() }}</span><span class="sv-caret" aria-hidden="true"></span>
+            </p>
+          }
+        </div>
+      </div>
+
+      <div class="sv-hp" aria-hidden="true">
+        <span class="sv-hp__label">CRITERIOS</span>
+        <span class="sv-hp__track">
+          @for (criterion of card.criteria; track criterion.criterionId) {
+            <span class="sv-hp__segment" [attr.data-level]="criterion.level" [class.is-on]="revealed()" [style.--i]="$index"></span>
+          }
+        </span>
+      </div>
+
+      @if (characters().length) {
+        <div class="sv-room">
+          <span class="cf-label">EN LA SALA</span>
+          <ul class="sv-room__list">
+            @for (seat of characters(); track seat.castId) {
+              <li class="sv-room__seat">
+                @if (seat.imageUrl) {
+                  <img [src]="seat.imageUrl" [alt]="seat.name || seat.role" width="40" height="40" decoding="async" />
+                }
+                <span>{{ seat.name || seat.role }}</span>
+              </li>
+            }
+          </ul>
+        </div>
+      }
+
+      <ol class="sv-criteria">
+        @for (criterion of card.criteria; track criterion.criterionId) {
+          <li class="sv-card" [attr.data-level]="criterion.level" [style.--i]="$index">
+            <span class="sv-stamp"><i [class]="icons[criterion.level]" aria-hidden="true"></i>{{ labels.levels[criterion.level] }}</span>
+            <h3 class="sv-card__name">{{ criterion.name }}</h3>
+            @if (criterion.rationale) {
+              <p class="sv-card__why">{{ criterion.rationale }}</p>
+            }
+            @for (evidence of criterion.evidence; track evidence.ref) {
+              <blockquote class="sv-quote" [attr.title]="evidence.exact ? null : labels.wholeLine">
+                <span class="sv-quote__ref">{{ labels.line(evidence.ref) }}</span>
+                <span>{{ evidence.quote }}</span>
+              </blockquote>
+            }
+            @if (criterion.suggestion) {
+              <p class="sv-card__next"><i class="pi pi-lightbulb" aria-hidden="true"></i><span><strong>{{ labels.suggestion }}.</strong> {{ criterion.suggestion }}</span></p>
+            }
+          </li>
+        }
+      </ol>
+
+      @if (card.strengths.length || card.improvements.length) {
+        <section class="sv-takeaways">
+          @if (card.strengths.length) {
+            <div class="sv-takeaway" data-kind="strengths">
+              <h4 class="cf-label">{{ labels.strengths | uppercase }}</h4>
+              <ul>
+                @for (item of card.strengths; track $index) {
+                  <li>{{ item }}</li>
+                }
+              </ul>
+            </div>
+          }
+          @if (card.improvements.length) {
+            <div class="sv-takeaway" data-kind="improvements">
+              <h4 class="cf-label">{{ labels.improvements | uppercase }}</h4>
+              <ul>
+                @for (item of card.improvements; track $index) {
+                  <li>{{ item }}</li>
+                }
+              </ul>
+            </div>
+          }
+        </section>
+      }
+
+      <footer class="cf-actions sv-foot">
+        <span class="sv-foot__meta">{{ labels.messagesRead(card.messagesJudged) }}@if (card.model) { · {{ card.model }} }</span>
+        <p-button [label]="labels.close" icon="pi pi-check" (onClick)="close()" />
+      </footer>
+    </article>
+
+    <p class="cf-hint"><kbd>Esc</kbd> o un click afuera para cerrar</p>
+  </div>
+</dialog>

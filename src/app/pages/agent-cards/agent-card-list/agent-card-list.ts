@@ -7,8 +7,8 @@ import { sendOutline, sendSharp, send } from 'ionicons/icons';
 import { IConversationSettings, ChatRole, AgentCardListComponent, AudioSpeed, CONVERSATION_AI_TOKEN, IAgentCard } from '@dataclouder/ngx-agent-cards';
 import { ActivatedRoute, NavigationExtras, Router } from '@angular/router';
 import { ChatUserSettings, OnActionEvent, TOAST_ALERTS_TOKEN, ToastAlertsAbstractService } from '@dataclouder/ngx-core';
-import { MenuItem } from 'primeng/api';
-import { ButtonModule } from 'primeng/button';
+import { MenuItem } from '@openng/optimus-ui/api';
+import { ButtonModule } from '@openng/optimus-ui/button';
 
 @Component({
   selector: 'app-agent-card-list',
