@@ -14,7 +14,7 @@ como resultado se ve un fondo blanco.
 
 background-icon: es el fonde del icono. 
 
-npx capacitor-assets generate --assetPath public/ionic-assets
+pnpm dlx @capacitor/assets generate --assetPath public/ionic-assets
 
 Esto va a generar los iconos en los respectivos projects. de ios y android. 
 

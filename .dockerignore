@@ -1,0 +1,11 @@
+node_modules
+libs/**/node_modules
+www
+dist
+.angular
+.git
+android
+ios
+*.tar
+.env
+.env.*

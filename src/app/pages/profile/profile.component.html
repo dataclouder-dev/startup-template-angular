@@ -32,7 +32,7 @@
   </p-card>
 
   @if (userService.user(); as user) {
-    <app-profile-form [user]="user" (saveData)="saveData($event)"></app-profile-form>
+    <app-profile-form [user]="user"></app-profile-form>
   }
 
   <p-card>

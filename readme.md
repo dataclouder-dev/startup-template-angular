@@ -435,25 +435,13 @@ Add as upstream.
 
 make merge-upstream, the first time will add your project, then ill ask you to fix conflicts.
 
-# Docker For Complete App.
+# Docker
 
-### Create Image
+The `Dockerfile` builds the app and serves it with nginx, as a non-root user, on port 8080. nginx also forwards `/api/` and `/storage/` to `startup-template-api:7991`, so the app and the API share one domain and no CORS is needed. The image uses `public/config.m6.json`; with `backendNodeUrl` empty the app calls its own domain.
 
-I leave 2 versions, dockerfile and dockerfile.complete
-
-- dockerfile: only copy your build, so ng build --prod first.
-
-- dockerfile.complete is for the app and the backend.
-
-// El flujo es crear mis imagenes y exportar en la otra maquina.
-
+```bash
+git submodule update --init
+docker build -t startup-template-angular .
 ```
-docker build -t dc-angular .
 
-docker run -p 8080:80 dc-angular
-
-docker save dc-angular > dc-angular.tar
-
-docker load < dc-angular.tar
-
-```
+In Dokploy this repository is an application of type Dockerfile, connected to the networks `dokploy-network` and `startup-template`. Deploy the [Node repository](https://github.com/dataclouder-dev/startup-template-node#dokploy) first: its setup script creates the second network.

@@ -1,5 +1,5 @@
 # Stage 1: Build the Angular application
-FROM node:22-slim AS builder
+FROM node:24-slim AS builder
 LABEL stage="builder"
 
 WORKDIR /app
@@ -23,7 +23,7 @@ COPY . .
 
 # Overwrite the default config.json with the chosen config file
 ARG CONFIG_FILE=config.m6.json
-RUN cp public/${CONFIG_FILE} public/config.json
+RUN cp "public/${CONFIG_FILE}" public/config.json && rm -f public/config.*.json
 
 # Build the application for production (run ng directly to skip prebuild's version-patch step)
 RUN pnpm exec ng build -c production
@@ -36,12 +36,13 @@ RUN find /app/www/browser -type f \
       -exec gzip -9 -k {} \;
 
 # Stage 2: Serve the application with Nginx
-FROM nginx:1.27-alpine-slim AS runner
+FROM nginx:stable-alpine-slim AS runner
 LABEL stage="runner"
 
 COPY --from=builder /app/www/browser /usr/share/nginx/html
+RUN sed -i '/^user[[:space:]]/d; /^pid[[:space:]]/d' /etc/nginx/nginx.conf
 COPY nginx.conf /etc/nginx/conf.d/default.conf
-
-EXPOSE 80
-
-CMD ["nginx", "-g", "daemon off;"]
+USER nginx
+EXPOSE 8080
+ENTRYPOINT ["nginx"]
+CMD ["-g", "daemon off; pid /tmp/nginx.pid;"]

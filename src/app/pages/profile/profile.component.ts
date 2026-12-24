@@ -9,7 +9,7 @@ import {
   ProfileSettingsValue,
   emptyProfileSettings,
 } from '@dataclouder/ngx-users';
-import { AudioSpeed, TOAST_ALERTS_TOKEN } from '@dataclouder/ngx-core';
+import { AudioSpeed } from '@dataclouder/ngx-core';
 import { AppUserService } from 'src/app/services/app-user.service';
 import { ButtonModule } from '@openng/optimus-ui/button';
 import { CardModule } from '@openng/optimus-ui/card';
@@ -49,7 +49,6 @@ export const AudioSpeedOptions = [
 })
 export class ProfileComponent {
   public userService = inject(AppUserService);
-  private toastService = inject(TOAST_ALERTS_TOKEN);
   public hiddenFields = { targetLanguage: true };
   public audioSpeedOptions = AudioSpeedOptions;
   public baseLanguagesOptions = BaseLanguagesOptions;
@@ -65,20 +64,4 @@ export class ProfileComponent {
     ...emptyProfileSettings(),
     audioSpeed: AudioSpeed.Regular,
   });
-
-  public async saveData(event: unknown): Promise<void> {
-    if (!event || typeof event !== 'object') return;
-    try {
-      await this.userService.updatePartialUserServer(event as Record<string, unknown>);
-      this.toastService.success({
-        title: 'Perfil actualizado',
-        subtitle: 'Tus cambios se guardaron correctamente.',
-      });
-    } catch {
-      this.toastService.error({
-        title: 'No se pudo guardar',
-        subtitle: 'Inténtalo de nuevo en unos momentos.',
-      });
-    }
-  }
 }

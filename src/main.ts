@@ -3,6 +3,7 @@ import { isDevMode, inject, provideAppInitializer } from '@angular/core';
 import { RouteReuseStrategy, provideRouter, withComponentInputBinding, withPreloading, PreloadAllModules } from '@angular/router';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { provideAnimationsAsync } from '@angular/platform-browser/animations/async';
+import { of } from 'rxjs';
 // Ionic
 import { IonicRouteStrategy, provideIonicAngular } from '@ionic/angular/standalone';
 // PrimeNG
@@ -14,6 +15,7 @@ import { provideTranslateHttpLoader } from '@ngx-translate/http-loader';
 import { provideTranslateService } from '@ngx-translate/core';
 import { provideServiceWorker } from '@angular/service-worker';
 import { provideMarkdown } from 'ngx-markdown';
+import { AngularFireStorage } from '@angular/fire/compat/storage';
 // DC Libs
 import {
   AGENT_CARDS_STATE_SERVICE,
@@ -28,7 +30,8 @@ import {
   SIMULATION_MINIMAP_LABELS,
 } from '@dataclouder/ngx-agent-cards';
 import { provideLessonsService, provideNotionService, DefaultLessonsService } from '@dataclouder/ngx-lessons';
-import { localJwtAuthInterceptor, provideLocalJwtAuth } from '@dataclouder/ngx-auth';
+import { FirebaseAuthService, localJwtAuthInterceptor, provideLocalJwtAuth } from '@dataclouder/ngx-auth';
+import { STORAGE_BACKEND_CONFIG, STORAGE_PROVIDER_TYPE } from '@dataclouder/ngx-cloud-storage';
 import { provideDcAnalytics } from '@dataclouder/ngx-analytics';
 import { HttpCoreService, provideToastAlert, APP_CONFIG, IAppConfig, DC_ENTITY_ACTION_POLICY, IEntityAction } from '@dataclouder/ngx-core';
 import { DC_PRICING_ADMIN_CONFIG } from '@dataclouder/ngx-payment';
@@ -68,6 +71,8 @@ Promise.all([
     .then(response => (response.ok ? (response.json() as Promise<Partial<IBrandConfig>>) : DEFAULT_BRAND_CONFIG))
     .catch(() => DEFAULT_BRAND_CONFIG),
 ]).then(([config, rawBrand]) => {
+  // Empty means the backend is served from the same origin as the app (see nginx.conf).
+  config.backendNodeUrl ||= window.location.origin;
   const brand = mergeBrandConfig(rawBrand, config.projectName);
 
   bootstrapApplication(AppComponent, {
@@ -116,6 +121,13 @@ Promise.all([
             secondaryUrl: config.backendPythonUrl,
           });
         }),
+
+        // This app has no Firebase: files go through its own backend, which picks where they are stored.
+        { provide: STORAGE_PROVIDER_TYPE, useValue: 'BACKEND' },
+        { provide: STORAGE_BACKEND_CONFIG, useValue: { path: '/storage', serverPicksProvider: true } },
+        // Shared screens still inject these two even without Firebase: they get an empty, signed-out one.
+        { provide: AngularFireStorage, useValue: {} },
+        { provide: FirebaseAuthService, useValue: { authState$: of(null), tokenId$: of(null) } },
 
         provideLessonsService(DefaultLessonsService),
 

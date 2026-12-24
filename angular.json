@@ -45,7 +45,12 @@
             "styles": [
               "src/styles.css",
               "src/global.scss",
-              "src/theme/variables.scss"
+              "src/theme/variables.scss",
+              {
+                "input": "node_modules/ckeditor5/dist/ckeditor5.css",
+                "bundleName": "ckeditor",
+                "inject": false
+              }
             ],
             "scripts": []
           },

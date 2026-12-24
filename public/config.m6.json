@@ -4,9 +4,9 @@
   "envName": "PROD",
   "production": true,
   "authenticationRequired": true,
-  "backendNodeUrl": "https://template-node.dataclouder.dev",
+  "backendNodeUrl": "",
   "backendPythonUrl": "",
-  "aiServicesUrl": "https://ai-services.dataclouder.dev",
+  "aiServicesUrl": "",
   "auth": {
     "provider": "local-jwt",
     "googleClientId": "",

@@ -141,34 +141,6 @@ export const routes: Routes = [
       },
 
       {
-        path: 'deck',
-        canActivate: [adminOnlyGuard],
-
-        children: [
-          {
-            path: '',
-            loadComponent: () => import('./deck-commander/deck-commander-list/deck-commander-list.component').then(m => m.DeckCommanderListComponent),
-          },
-          {
-            path: 'edit',
-            loadComponent: () => import('./deck-commander/deck-commander-form/deck-commander-form.component').then(m => m.DeckCommanderFormComponent),
-          },
-          {
-            path: 'edit/:id',
-            loadComponent: () => import('./deck-commander/deck-commander-form/deck-commander-form.component').then(m => m.DeckCommanderFormComponent),
-          },
-          {
-            path: 'details/:id',
-            loadComponent: () => import('./deck-commander/deck-commander-detail/deck-commander-detail.component').then(m => m.DeckCommanderDetailComponent),
-          },
-          {
-            path: 'dashboard',
-            loadComponent: () => import('./deck-commander/dashboard-commander/deck-commander-dashboard').then(m => m.DeckCommanderComponent),
-          },
-        ],
-      },
-
-      {
         path: 'test',
         canActivate: [adminOnlyGuard],
         loadComponent: () => import('./pages/test/test.component').then(m => m.TestComponent),
