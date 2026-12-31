@@ -15,8 +15,7 @@ export class AppSignupComponent {
   onAuthenticated(res: LocalJwtAuthResponse): void {
     const userId = res.user.userId || res.user.uid;
     if (userId) {
-      this.analytics.identify(userId);
+      this.analytics.authenticated({ userId, isNewUser: res.isNewUser }, { source: 'signup' });
     }
-    this.analytics.track('signup', { source: 'signup' });
   }
 }

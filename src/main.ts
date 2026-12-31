@@ -175,6 +175,7 @@ Promise.all([
           metaPixelId: config.analytics?.metaPixelId,
           googleTagId: config.analytics?.googleTagId,
           autoPageViews: true,
+          trackErrors: true,
         }),
         { provide: RouteReuseStrategy, useClass: IonicRouteStrategy },
         provideIonicAngular(),
