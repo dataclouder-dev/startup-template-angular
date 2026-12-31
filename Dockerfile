@@ -26,7 +26,9 @@ ARG CONFIG_FILE=config.m6.json
 RUN cp "public/${CONFIG_FILE}" public/config.json && rm -f public/config.*.json
 
 # Build the application for production (run ng directly to skip prebuild's version-patch step)
-RUN pnpm exec ng build -c production
+# This build shares its host with running apps. Limit Angular and esbuild concurrency.
+RUN NG_BUILD_MAX_WORKERS=1 GOMAXPROCS=2 GOMEMLIMIT=384MiB \
+    NODE_OPTIONS=--max-old-space-size=2176 pnpm exec ng build -c production
 
 # Pre-compress static assets so nginx can serve them with gzip_static
 RUN find /app/www/browser -type f \
