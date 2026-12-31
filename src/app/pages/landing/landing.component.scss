@@ -11,6 +11,9 @@
   --padding-start: 16px;
   --padding-end: 12px;
   --min-height: 64px;
+  --ion-toolbar-color: #fff;
+
+  ion-button::part(native) { color: #fff; }
 
   ion-button {
     --color: #fff;
