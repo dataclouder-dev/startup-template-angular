@@ -1,20 +1,14 @@
 <div class="ion-page" id="main-content">
   <ion-header [translucent]="true" class="ion-no-border">
-    <ion-toolbar color="transparent" style="--background: rgba(5, 5, 5, 0.85); backdrop-filter: blur(20px);">
-      <ion-title>
-        <div style="display: flex; align-items: center; gap: 12px">
-          <ion-img src="icon/logo.svg" style="width: 32px; height: 32px; filter: drop-shadow(0 0 8px rgba(168, 85, 247, 0.5))"></ion-img>
-          <span style="font-weight: 800; letter-spacing: -0.02em; font-size: 1.2rem">{{ brand.brandName }}</span>
-        </div>
-      </ion-title>
+    <ion-toolbar class="landing-toolbar">
+      <div class="landing-brand">
+        <img src="icon/logo.svg" alt="" width="32" height="32" />
+        <span>{{ brand.brandName }}</span>
+      </div>
 
       <ion-buttons slot="end">
-        <ion-button shape="round" fill="clear" (click)="goToSignin()" style="font-weight: 600">
-          <ion-text>Iniciar sesión</ion-text>
-        </ion-button>
-        <ion-button shape="round" fill="solid" (click)="goToSignup('navbar')" class="primary-button" style="margin-left: 12px">
-          <ion-text>Empezar gratis</ion-text>
-        </ion-button>
+        <ion-button fill="clear" (click)="goToSignin()">Iniciar sesión</ion-button>
+        <ion-button fill="solid" (click)="goToSignup('navbar')" class="primary-button">Empezar gratis</ion-button>
       </ion-buttons>
     </ion-toolbar>
   </ion-header>

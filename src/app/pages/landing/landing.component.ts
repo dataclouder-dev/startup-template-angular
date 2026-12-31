@@ -6,9 +6,6 @@ import {
   IonContent,
   IonHeader,
   IonIcon,
-  IonImg,
-  IonText,
-  IonTitle,
   IonToolbar,
 } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
@@ -39,11 +36,8 @@ import { RouteNames } from 'src/app/core/enums';
     RouterLink,
     AccordionModule,
     PricingStorefrontComponent,
-    IonImg,
-    IonText,
     IonIcon,
     IonButton,
-    IonTitle,
     IonButtons,
     IonToolbar,
     IonHeader,
