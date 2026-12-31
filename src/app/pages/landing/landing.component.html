@@ -1,4 +1,4 @@
-<div class="ion-page" id="main-content">
+<div class="ion-page landing-page" id="main-content">
   <ion-header [translucent]="true" class="ion-no-border">
     <ion-toolbar class="landing-toolbar">
       <div class="landing-brand">
@@ -6,164 +6,140 @@
         <span>{{ brand.brandName }}</span>
       </div>
 
-      <ion-buttons slot="end">
-        <ion-button fill="clear" (click)="goToSignin()">Iniciar sesión</ion-button>
-        <ion-button fill="solid" (click)="goToSignup('navbar')" class="primary-button">Empezar gratis</ion-button>
+      <ion-buttons slot="end" class="toolbar-actions">
+        <ion-button fill="clear" class="toolbar-signin" (click)="goToSignin()">Iniciar sesión</ion-button>
+        <ion-button fill="solid" class="toolbar-cta" (click)="goToSignup('navbar')">Crear cuenta</ion-button>
       </ion-buttons>
     </ion-toolbar>
   </ion-header>
 
-  <ion-content [fullscreen]="true">
-    <div class="landing-container">
-      <!-- Hero (edita este HTML directamente para personalizar tu producto) -->
-      <section class="hero-section">
-        <div class="badge">
-          <ion-icon name="sparkles"></ion-icon>
-          <span>Aprendizaje práctico con IA</span>
-        </div>
-        <h1 class="gradient-text">Domina tu siguiente reto practicando en situaciones reales</h1>
-        <p class="subtitle">
-          Lecciones interactivas calificadas, repaso espaciado y conversaciones simuladas por voz con retroalimentación inmediata.
-        </p>
+  <ion-content [fullscreen]="true" class="landing-content">
+    <div class="landing-shell">
+      <div class="landing-container">
+        <!-- Hero -->
+        <section class="hero-section">
+          <div class="badge">
+            <ion-icon name="sparkles" aria-hidden="true"></ion-icon>
+            <span>Plantilla base EdTech con IA</span>
+          </div>
 
-        <div class="cta-group">
-          <ion-button (click)="goToSignup('hero')" class="primary-button" style="--width: 220px">
-            Empezar gratis
-          </ion-button>
-          <ion-button (click)="scrollToPricing()" fill="outline" class="secondary-button" style="--width: 220px">
-            Ver planes
-          </ion-button>
-        </div>
-      </section>
+          <h1 class="gradient-text">Tu plantilla base para apps educativas con IA</h1>
 
-      <!-- Pilares -->
-      <section>
-        <div style="text-align: center; margin-bottom: 48px">
-          <h2 style="font-size: 2.5rem; margin-bottom: 12px">Cómo funciona</h2>
-          <p style="color: #94a3b8; max-width: 640px; margin: 0 auto; line-height: 1.6">
-            Tres capas diseñadas para convertir la teoría en hábito diario medible.
+          <p class="subtitle">
+            Arquitectura lista para producción con <strong>Angular</strong>, <strong>NestJS</strong> y
+            <strong>MongoDB</strong>: lecciones interactivas, conversaciones simuladas con IA por voz y seguimiento real
+            del progreso.
           </p>
-        </div>
 
-        <div class="features-grid">
-          <div class="feature-card">
-            <i class="pi pi-book" style="font-size: 2rem; color: #a855f7; display: block; margin-bottom: 18px" aria-hidden="true"></i>
-            <h3>Lecciones interactivas</h3>
-            <p>Ejercicios prácticos guiados y evaluados automáticamente para avanzar sin perder tiempo.</p>
-          </div>
-          <div class="feature-card">
-            <i class="pi pi-microphone" style="font-size: 2rem; color: #a855f7; display: block; margin-bottom: 18px" aria-hidden="true"></i>
-            <h3>Simulaciones con IA por voz</h3>
-            <p>Practica escenarios reales bajo presión con personajes entrenados que te dan retroalimentación al instante.</p>
-          </div>
-          <div class="feature-card">
-            <i class="pi pi-chart-line" style="font-size: 2rem; color: #a855f7; display: block; margin-bottom: 18px" aria-hidden="true"></i>
-            <h3>Progreso y repaso inteligente</h3>
-            <p>Registra tu racha diaria y refuerza los conceptos clave justo antes de olvidarlos.</p>
-          </div>
-        </div>
-      </section>
+          <ul class="stack-pills" aria-label="Tecnologías principales">
+            @for (item of stackHighlights; track item) {
+              <li>{{ item }}</li>
+            }
+          </ul>
 
-      <!-- Pasos -->
-      <section class="profile-section" style="background: rgba(168, 85, 247, 0.04); border-radius: 32px;">
-        <div class="profile-content">
-          <h2 class="gradient-text">Tu ruta en 3 pasos</h2>
-          <div style="display: flex; flex-direction: column; gap: 28px; margin-top: 32px">
-            <div style="display: flex; gap: 20px; align-items: flex-start">
-              <div
-                style="background: #a855f7; color: white; width: 32px; height: 32px; border-radius: 50%; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-weight: bold">
-                1
-              </div>
-              <div>
-                <h4 style="margin: 0; font-size: 1.15rem">Define tu objetivo</h4>
-                <p style="margin: 6px 0 0; color: #94a3b8">Configura tu punto de partida en menos de un minuto y recibe tu ruta recomendada.</p>
-              </div>
+          <div class="cta-group">
+            <ion-button (click)="goToSignup('hero')" class="primary-button">
+              Crear cuenta
+            </ion-button>
+            <ion-button (click)="scrollToArchitecture()" fill="outline" class="secondary-button">
+              Ver arquitectura
+            </ion-button>
+          </div>
+        </section>
+
+        <!-- Capacidades EdTech e IA -->
+        <section id="capabilities-section">
+          <div class="section-header">
+            <h2>Qué trae de fábrica</h2>
+            <p>
+              Todo el núcleo educativo e inteligente conectado desde el primer día para enfocarte en el contenido y el
+              nicho de tu producto.
+            </p>
+          </div>
+
+          <div class="capabilities-grid">
+            @for (feature of capabilities; track feature.title) {
+              <article class="feature-card">
+                <i [class]="feature.icon" class="feature-icon" aria-hidden="true"></i>
+                <h3>{{ feature.title }}</h3>
+                <p>{{ feature.description }}</p>
+              </article>
+            }
+          </div>
+        </section>
+
+        <!-- Arquitectura Angular · NestJS · MongoDB -->
+        <section id="architecture-section">
+          <div class="section-header">
+            <h2 class="gradient-text">Arquitectura Angular · NestJS · MongoDB</h2>
+            <p>
+              Tres capas desacopladas con librerías compartidas para lanzar nuevas aplicaciones educativas en días y
+              heredar mejoras sin fricción.
+            </p>
+          </div>
+
+          <div class="arch-grid">
+            @for (layer of architectureLayers; track layer.title) {
+              <article class="arch-card">
+                <span class="arch-badge">{{ layer.badge }}</span>
+                <h3>{{ layer.title }}</h3>
+                <p>{{ layer.summary }}</p>
+                <div class="arch-tags">
+                  @for (tag of layer.tags; track tag) {
+                    <span>{{ tag }}</span>
+                  }
+                </div>
+              </article>
+            }
+          </div>
+        </section>
+
+        <!-- Cómo nace una app -->
+        <section class="workflow-section">
+          <div class="workflow-content">
+            <h2 class="gradient-text">De la plantilla a tu producto en 3 pasos</h2>
+            <div class="steps-list">
+              @for (step of steps; track step.number) {
+                <div class="step-row">
+                  <div class="step-badge" aria-hidden="true">{{ step.number }}</div>
+                  <div>
+                    <h3>{{ step.title }}</h3>
+                    <p>{{ step.description }}</p>
+                  </div>
+                </div>
+              }
             </div>
-            <div style="display: flex; gap: 20px; align-items: flex-start">
-              <div
-                style="background: #a855f7; color: white; width: 32px; height: 32px; border-radius: 50%; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-weight: bold">
-                2
-              </div>
-              <div>
-                <h4 style="margin: 0; font-size: 1.15rem">Entrena cada día</h4>
-                <p style="margin: 6px 0 0; color: #94a3b8">Combina lecciones breves con sesiones cortas de conversación simulada.</p>
-              </div>
-            </div>
-            <div style="display: flex; gap: 20px; align-items: flex-start">
-              <div
-                style="background: #a855f7; color: white; width: 32px; height: 32px; border-radius: 50%; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-weight: bold">
-                3
-              </div>
-              <div>
-                <h4 style="margin: 0; font-size: 1.15rem">Mide tu avance real</h4>
-                <p style="margin: 6px 0 0; color: #94a3b8">Observa cómo sube tu dominio semana a semana y desbloquea escenarios más retadores.</p>
-              </div>
-            </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      <!-- Precios conectados al catálogo real de @dataclouder/ngx-payment -->
-      <section id="pricing-section">
-        <div style="text-align: center; margin-bottom: 40px">
-          <h2 class="gradient-text" style="font-size: 2.5rem; margin-bottom: 12px">Planes claros, sin sorpresas</h2>
-          <p style="color: #94a3b8; max-width: 640px; margin: 0 auto; line-height: 1.6">
-            Empieza gratis sin tarjeta de crédito y pasa a Premium cuando quieras práctica ilimitada.
-          </p>
-        </div>
+        <!-- Preguntas frecuentes (nativo <details> en modo oscuro) -->
+        <section class="faq-section" aria-labelledby="faq-heading">
+          <h2 id="faq-heading">Preguntas frecuentes</h2>
 
-        <dc-pricing-storefront
-          [currency]="brand.chargeCurrency"
-          [autoCheckout]="false"
-          [showPortalButton]="false"
-          ctaLabel="Empezar gratis"
-          (planSelected)="onLandingPlanSelected($event)" />
-      </section>
+          <div class="faq-list">
+            @for (faq of faqs; track faq.question) {
+              <details class="faq-item" [attr.open]="faq.open ? '' : null">
+                <summary>{{ faq.question }}</summary>
+                <div class="faq-answer">
+                  <p>{{ faq.answer }}</p>
+                </div>
+              </details>
+            }
+          </div>
+        </section>
 
-      <!-- Preguntas frecuentes -->
-      <section style="max-width: 820px; margin-inline: auto">
-        <h2 style="text-align: center; font-size: 2.2rem; margin-bottom: 32px">Preguntas frecuentes</h2>
-        <p-accordion value="gratis">
-          <p-accordion-panel value="gratis">
-            <p-accordion-header>¿Necesito tarjeta para empezar?</p-accordion-header>
-            <p-accordion-content>
-              <p style="margin: 0; line-height: 1.6">
-                No. Puedes crear tu cuenta gratuita en segundos con tu correo electrónico o Google y probar las lecciones y sesiones iniciales sin tarjeta.
-              </p>
-            </p-accordion-content>
-          </p-accordion-panel>
+        <!-- Footer -->
+        <footer class="landing-footer">
+          <div class="footer-links">
+            <a routerLink="/privacy-policy">Política de privacidad</a>
+            <a routerLink="/terms">Términos y condiciones</a>
+            <a [href]="'mailto:' + brand.supportEmail">Soporte</a>
+          </div>
 
-          <p-accordion-panel value="cancelar">
-            <p-accordion-header>¿Puedo cancelar mi suscripción cuando quiera?</p-accordion-header>
-            <p-accordion-content>
-              <p style="margin: 0; line-height: 1.6">
-                Sí. Desde tu sección de Suscripción abres el portal seguro de Stripe para actualizar tu método de pago, descargar recibos o cancelar en un clic.
-              </p>
-            </p-accordion-content>
-          </p-accordion-panel>
-
-          <p-accordion-panel value="dispositivos">
-            <p-accordion-header>¿Funciona en teléfono y computadora?</p-accordion-header>
-            <p-accordion-content>
-              <p style="margin: 0; line-height: 1.6">
-                Sí. Funciona directo en cualquier navegador móvil o de escritorio y puedes instalarla en tu pantalla de inicio como aplicación web.
-              </p>
-            </p-accordion-content>
-          </p-accordion-panel>
-        </p-accordion>
-      </section>
-
-      <!-- Footer -->
-      <footer class="landing-footer">
-        <div class="footer-links">
-          <a routerLink="/privacy-policy">Política de privacidad</a>
-          <a routerLink="/terms">Términos y condiciones</a>
-          <a [href]="'mailto:' + brand.supportEmail">Soporte</a>
-        </div>
-
-        <p style="color: #64748b; font-size: 0.9rem">© {{ currentYear }} {{ brand.brandName }}. Todos los derechos reservados.</p>
-        <p class="version-info" style="margin-top: 12px; font-size: 0.8rem; opacity: 0.5">{{ version }} - {{ envName }}</p>
-      </footer>
+          <p class="footer-copy">© {{ currentYear }} {{ brand.brandName }}. Todos los derechos reservados.</p>
+          <p class="version-info">{{ version }} - {{ envName }}</p>
+        </footer>
+      </div>
     </div>
   </ion-content>
 </div>

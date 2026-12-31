@@ -44,7 +44,7 @@ export interface IBrandConfig {
 }
 
 export const DEFAULT_BRAND_CONFIG: IBrandConfig = {
-  brandName: 'Dataclouder Academy',
+  brandName: 'Dataclouder Template',
   operatorName: 'Dataclouder',
   supportEmail: 'soporte@dataclouder.dev',
   domain: 'template.dataclouder.dev',
