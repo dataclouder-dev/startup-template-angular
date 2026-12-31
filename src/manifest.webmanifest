@@ -8,9 +8,9 @@
   "start_url": "./",
   "icons": [
     {
-      "src": "assets/icons/icon.svg",
+      "src": "icons/icon.svg",
       "sizes": "any",
-      "type": "image/webp"
+      "type": "image/svg+xml"
     }
   ]
 }

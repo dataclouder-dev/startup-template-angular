@@ -11,48 +11,47 @@
     <meta name="format-detection" content="telephone=no" />
     <meta name="msapplication-tap-highlight" content="no" />
 
-    <link rel="icon" type="image/png" href="assets/icon/favicon.png" />
+    <link rel="icon" type="image/svg+xml" href="icons/icon.svg" />
 
     <!-- add to homescreen for ios -->
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black" />
 
     <style>
-      .app-loading {
+      #loading {
         position: fixed;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        height: 100%;
-        width: 100%;
-        background: #fff;
+        inset: 0;
         z-index: 999999;
-        opacity: 1;
-        transition: opacity 0.5s ease-in-out;
+        display: grid;
+        place-items: center;
+        padding: 24px;
+        color: #291050;
+        background: #faf8ff;
+        text-align: center;
+        font: 500 17px/1.5 system-ui, sans-serif;
       }
-
-      .app-loading.hide {
-        opacity: 0;
-        pointer-events: none;
-      }
-
-      .app-loading .spinner {
-        width: 40px;
-        height: 40px;
-        border: 4px solid #f3f3f3;
-        border-top: 4px solid var(--p-primary-500); /* Ionic primary color */
+      #loading .spinner {
+        width: 38px;
+        height: 38px;
+        margin: 0 auto 16px;
+        border: 4px solid #e4dbf8;
+        border-top-color: #5b21b6;
         border-radius: 50%;
-        animation: spin 1s linear infinite;
+        animation: startup-spin 1s linear infinite;
       }
-
-      @keyframes spin {
-        0% {
-          transform: rotate(0deg);
-        }
-        100% {
-          transform: rotate(360deg);
-        }
+      @keyframes startup-spin { to { transform: rotate(360deg); } }
+      @media (prefers-reduced-motion: reduce) { #loading .spinner { animation: none; } }
+      #loading .recovery, #loading.failed .pending { display: none; }
+      #loading.failed .recovery { display: block; max-width: 380px; }
+      #loading strong { display: block; font-size: 24px; }
+      #loading p { margin: 12px 0 22px; color: #4f4565; }
+      #loading a {
+        display: inline-block;
+        padding: 12px 24px;
+        border-radius: 12px;
+        background: #5221a4;
+        color: white;
+        text-decoration: none;
       }
     </style>
     <link rel="manifest" href="manifest.webmanifest" />
@@ -60,28 +59,26 @@
   </head>
 
   <body>
-    <!-- Loading spinner -->
-    <div class="app-loading" id="loading">
-      <div class="spinner"></div>
+    <div id="loading" role="status" aria-live="polite">
+      <div class="pending"><div class="spinner"></div>Cargando la aplicación…</div>
+      <div class="recovery">
+        <strong>No se pudo abrir la aplicación</strong>
+        <p>Comprueba tu conexión y vuelve a intentarlo. Si tu acceso venció, podrás iniciar sesión de nuevo.</p>
+        <a id="startup-retry" href="?ngsw-bypass=true">Volver a intentar</a>
+      </div>
     </div>
-
     <app-root></app-root>
-
     <script>
-      window.onload = function () {
-        // Wait for Angular to load
-        setTimeout(() => {
-          const loader = document.getElementById('loading');
-          if (loader) {
-            loader.classList.add('hide');
-            // Remove the loader from DOM after animation
-            setTimeout(() => {
-              loader.remove();
-            }, 500);
-          }
-        }, 500);
-      };
+      // Keep the original deep link. A full navigation also lets the access gateway renew a session.
+      {
+        const retryUrl = new URL(window.location.href);
+        retryUrl.searchParams.set('ngsw-bypass', 'true');
+        document.getElementById('startup-retry').href = retryUrl.href;
+        // This also works when the JavaScript bundle itself never arrives.
+        const startupPanel = document.getElementById('loading');
+        setTimeout(() => startupPanel.classList.add('failed'), 20000);
+      }
     </script>
-    <noscript>Please enable JavaScript to continue using this application.</noscript>
+    <noscript>Activa JavaScript para continuar.</noscript>
   </body>
 </html>

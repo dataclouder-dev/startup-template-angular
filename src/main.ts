@@ -1,9 +1,9 @@
 import { bootstrapApplication } from '@angular/platform-browser';
 import { isDevMode, inject, provideAppInitializer } from '@angular/core';
-import { RouteReuseStrategy, provideRouter, withComponentInputBinding, withPreloading, PreloadAllModules } from '@angular/router';
+import { Router, NavigationEnd, NavigationError, RouteReuseStrategy, provideRouter, withComponentInputBinding, withPreloading, PreloadAllModules } from '@angular/router';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { provideAnimationsAsync } from '@angular/platform-browser/animations/async';
-import { of } from 'rxjs';
+import { filter, of, take } from 'rxjs';
 // Ionic
 import { IonicRouteStrategy, provideIonicAngular } from '@ionic/angular/standalone';
 // PrimeNG
@@ -39,6 +39,7 @@ import { provideDcTour } from '@dataclouder/ngx-tour';
 import { provideMasterState } from '@dataclouder/ngx-knowledge';
 import { UserService } from '@dataclouder/ngx-users';
 // Local
+import { loadStartupConfig } from './app/core/startup-config';
 import { BRAND_CONFIG, DEFAULT_BRAND_CONFIG, IBrandConfig, mergeBrandConfig } from './app/core/brand-config';
 import { ToastAlertService } from './app/services/toast.service';
 import { MyPreset } from './mypreset';
@@ -65,17 +66,19 @@ interface TemplateAppConfig extends IAppConfig {
   };
 }
 
+function startupFailed(): void {
+  document.getElementById('loading')?.classList.add('failed');
+}
+
 Promise.all([
-  fetch('/config.json').then(response => response.json() as Promise<TemplateAppConfig>),
-  fetch('/brand.config.json')
-    .then(response => (response.ok ? (response.json() as Promise<Partial<IBrandConfig>>) : DEFAULT_BRAND_CONFIG))
-    .catch(() => DEFAULT_BRAND_CONFIG),
+  loadStartupConfig<TemplateAppConfig>('/config.json'),
+  loadStartupConfig<Partial<IBrandConfig>>('/brand.config.json').catch(() => DEFAULT_BRAND_CONFIG),
 ]).then(([config, rawBrand]) => {
   // Empty means the backend is served from the same origin as the app (see nginx.conf).
   config.backendNodeUrl ||= window.location.origin;
   const brand = mergeBrandConfig(rawBrand, config.projectName);
 
-  bootstrapApplication(AppComponent, {
+  return bootstrapApplication(AppComponent, {
     providers: [
       { provide: APP_CONFIG, useValue: config },
       { provide: BRAND_CONFIG, useValue: brand },
@@ -194,5 +197,19 @@ Promise.all([
           registrationStrategy: 'registerWhenStable:30000',
         }),
       ],
-    }).catch(err => console.error(err));
   });
+}).then(app => {
+  const router = app.injector.get(Router);
+  const ready = () => document.getElementById('loading')?.remove();
+  if (router.lastSuccessfulNavigation()) {
+    ready();
+    return;
+  }
+  router.events.pipe(
+    filter(event => event instanceof NavigationEnd || event instanceof NavigationError),
+    take(1),
+  ).subscribe(event => event instanceof NavigationEnd ? ready() : startupFailed());
+}).catch(() => {
+  console.error('Application startup failed. Check runtime configuration and connectivity.');
+  startupFailed();
+});
