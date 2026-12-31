@@ -140,12 +140,18 @@ export class IntroPage implements OnInit {
           emotionalName: trimmedName,
         },
         tourState: {
-          ...(usr?.tourState ?? {}),
           intro: StateStep.Taken,
         },
       } as any);
-    } catch {
-      // Never trap the user in onboarding if profile patch fails transiently.
+    } catch (err) {
+      this.isSaving.set(false);
+      if (!isShownByHttpCore(err)) {
+        this.toastService.warn({
+          title: 'No pudimos guardar tu bienvenida',
+          subtitle: 'Revisa tu conexión y vuelve a intentarlo.',
+        });
+      }
+      return;
     }
 
     markOnboardingCompletedLocal(this.userService.user() ?? usr);

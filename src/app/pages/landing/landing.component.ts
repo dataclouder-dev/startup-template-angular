@@ -16,7 +16,7 @@ import { sparkles } from 'ionicons/icons';
 import { AccordionModule } from '@openng/optimus-ui/accordion';
 import { APP_CONFIG } from '@dataclouder/ngx-core';
 import { DcAnalyticsService } from '@dataclouder/ngx-analytics';
-import { AppPricing, PricingStorefrontComponent } from '@dataclouder/ngx-payment';
+import { AppPricing, PricingService, PricingStorefrontComponent } from '@dataclouder/ngx-payment';
 import { BRAND_CONFIG } from 'src/app/core/brand-config';
 import { RouteNames } from 'src/app/core/enums';
 
@@ -26,6 +26,15 @@ import { RouteNames } from 'src/app/core/enums';
   styleUrls: ['./landing.component.scss'],
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
+  // Scope the read-only endpoint to the landing. Billing keeps the authenticated service.
+  providers: [{
+    provide: PricingService,
+    useFactory: () => {
+      const pricing = new PricingService();
+      pricing.endPoint = 'api/public/pricing';
+      return pricing;
+    },
+  }],
   imports: [
     RouterLink,
     AccordionModule,

@@ -56,7 +56,7 @@ export const routes: Routes = [
   },
   {
     path: 'page',
-    canActivate: [localJwtUserGuard, onboardingGuard],
+    canActivate: [onboardingGuard],
 
     loadComponent: () => import('./ionic-layout/ionic-layout.component').then(m => m.IonicLayoutComponent),
     children: [

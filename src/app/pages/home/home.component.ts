@@ -52,7 +52,7 @@ export class HomeComponent implements OnInit {
 
   public readonly feed = computed<HomeFeedData>(() => {
     const user = this.userService.user();
-    const rawName = user?.personalData?.firstname || user?.email?.split('@')[0] || 'Estudiante';
+    const rawName = user?.personalData?.emotionalName?.trim() || user?.personalData?.firstname || user?.email?.split('@')[0] || 'Estudiante';
     return {
       userName: rawName,
       brandName: this.brand.brandName,

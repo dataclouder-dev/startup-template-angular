@@ -40,7 +40,7 @@ export function markOnboardingCompletedLocal(user: IUser | null | undefined): vo
  * Restaura sesión vía cookie HttpOnly si aún no hay Access Token en memoria
  * y asegura que el perfil del usuario esté cargado en `UserService`.
  */
-export const localJwtUserGuard: CanActivateFn = async (): Promise<boolean | UrlTree> => {
+async function requireSession(): Promise<boolean | UrlTree> {
   const authService = inject(LocalJwtAuthService);
   const userService = inject(UserService);
   const router = inject(Router);
@@ -50,30 +50,29 @@ export const localJwtUserGuard: CanActivateFn = async (): Promise<boolean | UrlT
     return router.parseUrl(authService.loginRoute);
   }
 
-  if (!userService.user()) {
-    try {
-      await userService.refreshUserFromServer(true);
-    } catch (error) {
-      console.error('Failed to load user in localJwtUserGuard, redirecting.', error);
-      return router.parseUrl(authService.loginRoute);
-    }
-  } else {
-    void userService.refreshUserInBackground();
+  // A local profile can belong to an earlier session. Resolve the current one first.
+  try {
+    await userService.refreshUserFromServer(true);
+  } catch {
+    return router.parseUrl(authService.loginRoute);
   }
+  return userService.user() ? true : router.parseUrl(authService.loginRoute);
+}
 
-  return true;
-};
+export const localJwtUserGuard: CanActivateFn = requireSession;
 
 /**
  * Envía al usuario recién registrado una sola vez a `/intro` para completar su bienvenida
  * (nombre, objetivo y activación de código promo). Administradores pasan directo si ya tienen sesión.
  */
-export const onboardingGuard: CanActivateFn = (): boolean | UrlTree => {
+export const onboardingGuard: CanActivateFn = async (): Promise<boolean | UrlTree> => {
   const userService = inject(UserService);
   const router = inject(Router);
-  const user = userService.user();
+  // Sibling guards can run concurrently. Decide only after the profile is available.
+  const session = await requireSession();
+  if (session !== true) return session;
 
-  if (!user || userService.isAdmin() || hasCompletedOnboarding(user)) {
+  if (userService.isAdmin() || hasCompletedOnboarding(userService.user())) {
     return true;
   }
 
